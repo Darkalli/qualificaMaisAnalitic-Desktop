@@ -29,7 +29,7 @@ class ClassBatchFormControllerTest {
 
     @Test
     void shouldRejectBatchWithEndDateBeforeStartDate() throws Exception {
-        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
         AtomicInteger requests = new AtomicInteger();
         RegisterService registers = new RegisterService() {
             @Override public CompletableFuture<List<CourseDto>> findCourses() {
@@ -69,7 +69,7 @@ class ClassBatchFormControllerTest {
 
     @Test
     void shouldRejectInvalidBatchTimes() throws Exception {
-        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
         AtomicInteger requests = new AtomicInteger();
         RegisterService registers = new RegisterService() {
             @Override public CompletableFuture<List<CourseDto>> findCourses() {
@@ -109,7 +109,7 @@ class ClassBatchFormControllerTest {
 
     @Test
     void shouldCreateClassesForSelectedWeekdaysWithinDateRange() throws Exception {
-        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
 
         RegisterService fakeRegisterService = new RegisterService() {
             @Override
@@ -179,7 +179,7 @@ class ClassBatchFormControllerTest {
 
     @Test
     void shouldRejectBatchWithoutCourseOrSelectedWeekdays() throws Exception {
-        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
 
         RegisterService fakeRegisterService = new RegisterService() {
             @Override
@@ -243,7 +243,7 @@ class ClassBatchFormControllerTest {
 
     @Test
     void shouldKeepBatchFormOpenAfterPartialFailure() throws Exception {
-        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
 
         RegisterService fakeRegisterService = new RegisterService() {
             @Override

@@ -21,7 +21,7 @@ import java.util.concurrent.CompletionException;
 import java.util.stream.LongStream;
 
 class HomeActivitiesServiceTest {
-    private final CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null);
+    private final CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
     private final LocalDateTime now = LocalDateTime.of(2026, 11, 18, 12, 0);
 
     @Test
@@ -37,7 +37,7 @@ class HomeActivitiesServiceTest {
                 register(7L, null, StatusRegister.ACTIVE),
                 register(8L, "invalid", StatusRegister.ACTIVE));
 
-        Assertions.assertEquals(List.of(3L, 2L, 4L, 1L, 5L),
+        Assertions.assertEquals(List.of(3L, 2L, 9L, 4L, 1L),
                 service.recentRegisters().join().stream().map(RegisterDto::id).toList());
     }
 

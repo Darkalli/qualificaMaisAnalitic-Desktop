@@ -28,7 +28,7 @@ class ClassFormControllerTest {
 
     @Test
     void shouldRejectClassCreationWithoutSelectedCourse() throws Exception {
-        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
         AtomicInteger requests = new AtomicInteger();
         RegisterService registers = new RegisterService() {
             @Override public CompletableFuture<List<CourseDto>> findCourses() {
@@ -69,7 +69,7 @@ class ClassFormControllerTest {
     @Test
     void shouldRejectInvalidDateAndTimeBeforeCreatingClass() throws Exception {
 
-        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
 
         RegisterService fakeRegisterService = new RegisterService() {
             @Override
@@ -122,7 +122,7 @@ class ClassFormControllerTest {
 
     @Test
     void shouldDerivePeriodFromStartTime() throws Exception {
-        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
 
         RegisterService fakeRegisterService = new RegisterService() {
             @Override

@@ -124,7 +124,7 @@ class RegistersControllerTest {
     }
 
     private static List<RegisterDto> registers() {
-        CourseDto courseB = new CourseDto(4L, "Curso B", null, null, null, null, null);
+        CourseDto courseB = new CourseDto(4L, "Curso B", null, null, null, null, null, null);
         PersonDto bruno = new PersonDto(8L, "Bruno Lima", null, "98765432100", null,
                 null, false, null, null, null, null, null, null);
         PersonDto carla = new PersonDto(9L, "Carla Souza", null, "11122233344", null,

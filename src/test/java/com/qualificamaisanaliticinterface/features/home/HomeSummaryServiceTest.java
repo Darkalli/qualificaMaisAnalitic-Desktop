@@ -44,9 +44,9 @@ class HomeSummaryServiceTest {
 
     @Test
     void shouldCountActiveRecordsAndOnlyActiveClassesOnRequestedDay() {
-        CourseDto active = new CourseDto(1L, "Ativo", null, null, null, StatusCourse.ACTIVE, null);
-        CourseDto closed = new CourseDto(2L, "Encerrado", null, null, null, StatusCourse.CLOSED, null);
-        CourseDto canceled = new CourseDto(3L, "Cancelado", null, null, null, StatusCourse.CANCELED, null);
+        CourseDto active = new CourseDto(1L, "Ativo", null, null, null, StatusCourse.ACTIVE, null, null);
+        CourseDto closed = new CourseDto(2L, "Encerrado", null, null, null, StatusCourse.CLOSED, null, null);
+        CourseDto canceled = new CourseDto(3L, "Cancelado", null, null, null, StatusCourse.CANCELED, null, null);
         CourseService courses = new CourseService() {
             @Override
             public CompletableFuture<List<CourseDto>> findAll() {

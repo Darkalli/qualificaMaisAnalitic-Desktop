@@ -44,7 +44,7 @@ final class RegisterTestSupport {
 
     static CourseDto course() {
         return new CourseDto(3L, "Curso A", "Descrição A", "2026-11-10", "2026-11-20",
-                StatusCourse.ACTIVE, Period.AFTERNOON);
+                StatusCourse.ACTIVE, Period.AFTERNOON, null);
     }
 
     static RegisterDto register(StatusRegister status) {

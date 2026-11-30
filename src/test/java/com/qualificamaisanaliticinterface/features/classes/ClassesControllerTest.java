@@ -34,7 +34,7 @@ class ClassesControllerTest {
 
     @Test
     void shouldIgnoreOutdatedPresenceAverageAfterFilterChange() throws Exception {
-        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
         ClassDto morning = new ClassDto(1L, "2026-11-16", Period.MORNING,
                 "08:00", "10:00", StatusClass.ACTIVE, course);
         ClassDto afternoon = new ClassDto(2L, "2026-11-17", Period.AFTERNOON,
@@ -103,7 +103,7 @@ class ClassesControllerTest {
     void shouldLoadAndDisplayClasses() throws Exception {
 
         List<CourseDto> courses = new ArrayList<>(List.of());
-        CourseDto courseA = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto courseA = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
         courses.add(courseA);
 
         List<ClassDto> classes = List.of(
@@ -155,8 +155,8 @@ class ClassesControllerTest {
     @Test
     void shouldFilterClassesByCoursePeriodAndDate() throws Exception {
         List<CourseDto> courses = new ArrayList<>(List.of());
-        CourseDto courseA = new CourseDto(10L, "Curso A", null, null, null, null, null);
-        CourseDto courseB = new CourseDto(11L, "Curso B", null, null, null, null, null);
+        CourseDto courseA = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
+        CourseDto courseB = new CourseDto(11L, "Curso B", null, null, null, null, null, null);
         courses.add(courseA);
         courses.add(courseB);
 
@@ -231,7 +231,7 @@ class ClassesControllerTest {
 
     @Test
     void shouldCalculatePresencePercentage() throws Exception {
-        CourseDto courseA = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto courseA = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
         List<ClassDto> classes = List.of(
                 new ClassDto(1L, "2026-11-16", Period.MORNING, "08:00", "10:00", StatusClass.ACTIVE, courseA),
                 new ClassDto(2L, "2026-11-17", Period.AFTERNOON, "14:00", "16:00", StatusClass.ACTIVE, courseA)
@@ -300,7 +300,7 @@ class ClassesControllerTest {
 
     @Test
     void shouldHandleClassesWithoutPresences() throws Exception {
-        CourseDto courseA = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto courseA = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
         List<ClassDto> classes = List.of(
                 new ClassDto(1L, "2026-11-16", Period.MORNING, "08:00", "10:00", StatusClass.ACTIVE, courseA),
                 new ClassDto(2L, "2026-11-17", Period.AFTERNOON, "14:00", "16:00", StatusClass.ACTIVE, courseA)

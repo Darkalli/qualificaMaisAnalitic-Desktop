@@ -34,8 +34,8 @@ class ClassInfoControllerTest {
 
     @Test
     void shouldLoadOnlyPeopleWithActiveRegistrationForCourse() {
-        CourseDto courseA = new CourseDto(10L, "Curso A", null, null, null, null, null);
-        CourseDto courseB = new CourseDto(20L, "Curso B", null, null, null, null, null);
+        CourseDto courseA = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
+        CourseDto courseB = new CourseDto(20L, "Curso B", null, null, null, null, null, null);
 
         PersonDto a = person(1L, "a");
         PersonDto b = person(2L, "b");
@@ -60,7 +60,7 @@ class ClassInfoControllerTest {
 
     @Test
     void shouldRestorePreviouslySavedPresences() throws Exception {
-        CourseDto courseA = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto courseA = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
 
         PersonDto a = person(1L, "a");
         PersonDto b = person(2L, "b");
@@ -127,7 +127,7 @@ class ClassInfoControllerTest {
 
     @Test
     void shouldRequireAtLeastOnePresenceBeforeSaving() throws Exception {
-        CourseDto courseA = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto courseA = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
 
         PersonDto a = person(1L, "a");
         PersonDto b = person(2L, "b");
@@ -180,7 +180,7 @@ class ClassInfoControllerTest {
 
     @Test
     void shouldAddNewPresencesAndUpdateChangedOnesAndSkipUnchangedPresences() throws Exception {
-        CourseDto courseA = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto courseA = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
 
         PersonDto a = person(1L, "a");
         PersonDto b = person(2L, "b");
@@ -279,7 +279,7 @@ class ClassInfoControllerTest {
 
     @Test
     void shouldKeepPendingChoicesAfterPartialFailure() throws Exception {
-        CourseDto courseA = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto courseA = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
 
         PersonDto a = person(1L, "a");
         PersonDto b = person(2L, "b");
@@ -402,7 +402,7 @@ class ClassInfoControllerTest {
 
     @Test
     void shouldRemovePresenceWhenSelectedOptionIsClickedAgain() throws Exception {
-        CourseDto courseA = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto courseA = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
 
         PersonDto a = person(1L, "a");
         PersonDto b = person(2L, "b");

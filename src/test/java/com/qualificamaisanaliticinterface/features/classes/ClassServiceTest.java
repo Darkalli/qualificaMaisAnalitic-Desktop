@@ -70,7 +70,7 @@ class ClassServiceTest {
         RecordingApiClient api = new RecordingApiClient();
         ClassService service = new ClassService(api);
         ClassDto courseClass = new ClassDto(7L, "2026-11-20", Period.NIGHT, "19:00", "21:00",
-                StatusClass.ACTIVE, new CourseDto(3L, "Curso A", null, null, null, null, null));
+                StatusClass.ACTIVE, new CourseDto(3L, "Curso A", null, null, null, null, null, null));
 
         service.addClass("2026-11-20", Period.NIGHT, "19:00", "21:00", StatusClass.ACTIVE, 3L).join();
         service.updateClass(7L, "2026-11-21", Period.AFTERNOON, "14:00", "16:00", null, 3L).join();

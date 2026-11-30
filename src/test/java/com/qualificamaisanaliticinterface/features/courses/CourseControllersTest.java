@@ -101,7 +101,7 @@ class CourseControllersTest {
     void courseInfoShowsFallbacksForMissingFields() throws Exception {
         onFxThread(() -> {
             CourseInfoController controller = load("course-info.fxml");
-            controller.setCourse(new CourseDto(1L, "Curso", null, null, null, null, null));
+            controller.setCourse(new CourseDto(1L, "Curso", null, null, null, null, null, null));
             assertEquals("Não informado", controller.description.getText());
             assertEquals("Não informada", controller.start.getText());
             assertEquals("Não informada", controller.finish.getText());
@@ -142,7 +142,7 @@ class CourseControllersTest {
     }
 
     private static CourseDto course(StatusCourse status) {
-        return new CourseDto(1L, "Curso de teste", "Descrição de teste", "2026-11-10", "2026-11-20", status, Period.AFTERNOON);
+        return new CourseDto(1L, "Curso de teste", "Descrição de teste", "2026-11-10", "2026-11-20", status, Period.AFTERNOON, null);
     }
 
     private static <T> T load(String fxml) throws IOException {

@@ -31,7 +31,7 @@ class HomeTodayClassesTest {
     private FakeSummaryService summary;
     private VBox list;
     private Label message;
-    private final CourseDto course = new CourseDto(10L, "Informática básica", null, null, null, null, null);
+    private final CourseDto course = new CourseDto(10L, "Informática básica", null, null, null, null, null, null);
 
     @BeforeAll
     static void startJavaFx() {

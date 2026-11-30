@@ -28,7 +28,7 @@ class ClassUpdateControllerTest {
 
     @Test
     void shouldKeepUpdateFormOpenWhenUpdateFails() throws Exception {
-        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
         ClassDto courseClass = new ClassDto(1L, "2026-11-20", Period.NIGHT,
                 "20:30", "21:30", StatusClass.ACTIVE, course);
         AtomicInteger notifications = new AtomicInteger();
@@ -73,7 +73,7 @@ class ClassUpdateControllerTest {
 
     @Test
     void shouldPopulateClassFieldsForEditing() throws Exception {
-        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
         ClassDto classDto = new ClassDto(1L,"2026-11-20", Period.AFTERNOON, "20:30", "22:30", StatusClass.ACTIVE, course);
 
         CourseService fakeCourseService = new CourseService(){
@@ -105,7 +105,7 @@ class ClassUpdateControllerTest {
 
     @Test
     void shouldRejectEndTimeNotAfterStartTime() throws Exception {
-        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
         ClassDto classDto = new ClassDto(1L,"2026-11-20", Period.AFTERNOON, "22:30", "20:30", StatusClass.ACTIVE, course);
 
         CourseService fakeCourseService = new CourseService(){
@@ -155,7 +155,7 @@ class ClassUpdateControllerTest {
 
     @Test
     void shouldUpdateScheduleWithoutChangingClassStatus() throws Exception {
-        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null);
+        CourseDto course = new CourseDto(10L, "Curso A", null, null, null, null, null, null);
         ClassDto classDto = new ClassDto(1L, "2026-11-20", Period.NIGHT, "20:30", "21:30", StatusClass.POSTPONED, course);
         List<UpdateClassDto> updates = new ArrayList<>();
 

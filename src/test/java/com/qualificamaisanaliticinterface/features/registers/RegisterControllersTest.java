@@ -92,7 +92,7 @@ class RegisterControllersTest {
     void registerInfoShowsFallbacksForMissingValues() throws Exception {
         fx(() -> {
             RegisterInfoController controller = load("register-info.fxml");
-            CourseDto sparseCourse = new CourseDto(3L, "Curso A", null, null, null, null, null);
+            CourseDto sparseCourse = new CourseDto(3L, "Curso A", null, null, null, null, null, null);
             controller.setRegister(new RegisterDto(null, person(), sparseCourse, null, null));
             assertEquals("Não informado", controller.courseDescription.getText());
             assertEquals("Não informada", controller.dateField.getText());

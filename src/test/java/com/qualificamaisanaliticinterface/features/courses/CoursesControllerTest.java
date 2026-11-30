@@ -134,9 +134,9 @@ class CoursesControllerTest {
 
     private static List<CourseDto> courses() {
         return List.of(
-                new CourseDto(1L, "Curso A", "Descrição A", "2026-11-10", "2026-11-20", StatusCourse.ACTIVE, Period.AFTERNOON),
-                new CourseDto(2L, "Curso B", "Descrição B", "2026-11-11", "2026-11-25", StatusCourse.CANCELED, Period.MORNING),
-                new CourseDto(3L, "Curso C", "Descrição C", "2026-12-01", "2026-12-15", StatusCourse.ACTIVE, Period.MORNING));
+                new CourseDto(1L, "Curso A", "Descrição A", "2026-11-10", "2026-11-20", StatusCourse.ACTIVE, Period.AFTERNOON, null),
+                new CourseDto(2L, "Curso B", "Descrição B", "2026-11-11", "2026-11-25", StatusCourse.CANCELED, Period.MORNING, null),
+                new CourseDto(3L, "Curso C", "Descrição C", "2026-12-01", "2026-12-15", StatusCourse.ACTIVE, Period.MORNING, null));
     }
 
     private static <T> T onFxThread(Callable<T> action) throws Exception {

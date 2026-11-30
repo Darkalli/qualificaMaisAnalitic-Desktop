@@ -22,7 +22,7 @@ class CourseServiceTest {
 
         assertEquals("/api/course", api.path);
         assertEquals(1, courses.size());
-        assertEquals(new CourseDto(7L, "Curso A", "Descrição", "2026-11-10", "2026-11-20", StatusCourse.ACTIVE, Period.AFTERNOON), courses.getFirst());
+        assertEquals(new CourseDto(7L, "Curso A", "Descrição", "2026-11-10", "2026-11-20", StatusCourse.ACTIVE, Period.AFTERNOON, null), courses.getFirst());
     }
 
     @Test
@@ -39,7 +39,7 @@ class CourseServiceTest {
     @Test
     void addCourseSendsAllFields() {
         RecordingApiClient api = new RecordingApiClient();
-        new CourseService(api).addCourse("Curso A", "Descrição", "2026-11-10", "2026-11-20", StatusCourse.ACTIVE, Period.AFTERNOON).join();
+        new CourseService(api).addCourse("Curso A", "Descrição", "2026-11-10", "2026-11-20", StatusCourse.ACTIVE, Period.AFTERNOON, 25).join();
 
         assertEquals("POST", api.method);
         assertEquals("/api/course", api.path);
@@ -50,12 +50,13 @@ class CourseServiceTest {
         assertEquals("2026-11-20", body.get("finish").getAsString());
         assertEquals("ACTIVE", body.get("statusCourse").getAsString());
         assertEquals("AFTERNOON", body.get("period").getAsString());
+        assertEquals(25, body.get("maximumStudents").getAsInt());
     }
 
     @Test
     void updateCourseSendsIdAndChangedFields() {
         RecordingApiClient api = new RecordingApiClient();
-        new CourseService(api).updateCourse(7L, "Novo nome", "Nova descrição", "2026-12-01", "2026-12-20", StatusCourse.ACTIVE, Period.NIGHT).join();
+        new CourseService(api).updateCourse(7L, "Novo nome", "Nova descrição", "2026-12-01", "2026-12-20", StatusCourse.ACTIVE, Period.NIGHT, 30).join();
 
         assertEquals("PATCH", api.method);
         assertEquals("/api/course", api.path);
@@ -67,6 +68,7 @@ class CourseServiceTest {
         assertEquals("2026-12-20", body.get("finish").getAsString());
         assertEquals("ACTIVE", body.get("statusCourse").getAsString());
         assertEquals("NIGHT", body.get("period").getAsString());
+        assertEquals(30, body.get("maximumStudents").getAsInt());
     }
 
     @Test
@@ -90,7 +92,7 @@ class CourseServiceTest {
     }
 
     private static CourseDto course() {
-        return new CourseDto(7L, "Curso A", "Descrição", "2026-11-10", "2026-11-20", StatusCourse.ACTIVE, Period.AFTERNOON);
+        return new CourseDto(7L, "Curso A", "Descrição", "2026-11-10", "2026-11-20", StatusCourse.ACTIVE, Period.AFTERNOON, null);
     }
 
     private static class RecordingApiClient extends ApiClient {
