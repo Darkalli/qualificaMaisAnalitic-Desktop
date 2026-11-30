@@ -60,6 +60,8 @@ public class HomeController {
     @FXML
     private Label pageTitle;
     @FXML
+    private Label appVersionLabel;
+    @FXML
     private Label greeting;
     @FXML
     private Label currentDate;
@@ -118,6 +120,10 @@ public class HomeController {
 
     @FXML
     private void initialize() {
+        var module = HomeController.class.getModule().getDescriptor();
+        if (module != null) {
+            module.rawVersion().ifPresent(version -> appVersionLabel.setText("Versão " + version));
+        }
         onRefreshSummary();
     }
 

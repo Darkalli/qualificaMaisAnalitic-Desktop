@@ -100,6 +100,13 @@
     -fx-font-weight: bold;
 }
 
+.home-sidebar .label.sidebar-version {
+    -fx-text-fill: #a8b8d0;
+    -fx-font-size: 12px;
+    -fx-font-weight: normal;
+    -fx-padding: 0 12px 14px;
+}
+
 /* Barra de titulo da janela. */
 .window-title-bar {
     -fx-background-color: #1e2c46;
