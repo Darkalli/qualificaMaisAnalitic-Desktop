@@ -28,14 +28,15 @@ class HomeActivitiesServiceTest {
     void shouldReturnFiveLatestRegistrationsByDateAndIdIncludingCanceled() {
         FakeService service = new FakeService();
         service.registers = List.of(
-                register(1L, "2026-11-16", StatusRegister.ACTIVE),
-                register(2L, "2026-11-18", StatusRegister.CANCELED),
-                register(3L, "2026-11-18", StatusRegister.ACTIVE),
+                register(1L, "2026-11-16T00:00:00", StatusRegister.ACTIVE),
+                register(2L, "2026-11-18T14:30:00", StatusRegister.CANCELED),
+                register(3L, "2026-11-18T14:30:00", StatusRegister.ACTIVE),
                 register(4L, "2026-11-17", StatusRegister.ACTIVE),
                 register(5L, "2026-11-15", StatusRegister.ACTIVE),
                 register(6L, "2026-11-14", StatusRegister.ACTIVE),
                 register(7L, null, StatusRegister.ACTIVE),
-                register(8L, "invalid", StatusRegister.ACTIVE));
+                register(8L, "invalid", StatusRegister.ACTIVE),
+                register(9L, "2026-11-18T09:00:00", StatusRegister.ACTIVE));
 
         Assertions.assertEquals(List.of(3L, 2L, 9L, 4L, 1L),
                 service.recentRegisters().join().stream().map(RegisterDto::id).toList());

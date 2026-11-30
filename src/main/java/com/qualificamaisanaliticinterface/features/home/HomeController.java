@@ -13,6 +13,7 @@ import com.qualificamaisanaliticinterface.navigation.WindowBarController;
 import com.qualificamaisanaliticinterface.session.SupersetSession;
 import com.qualificamaisanaliticinterface.session.UserSession;
 import com.qualificamaisanaliticinterface.session.SessionService;
+import com.qualificamaisanaliticinterface.utils.TextUtils;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -182,7 +183,7 @@ public class HomeController {
         course.setWrapText(true);
         VBox details = new VBox(6, person, course);
         HBox.setHgrow(details, Priority.ALWAYS);
-        Label date = new Label(formatActivityDate(register.registerDate()));
+        Label date = new Label(TextUtils.formatDateOrDateTime(register.registerDate(), "Data não informada"));
         date.getStyleClass().add("home-agenda-time");
         Label status = new Label(register.status() == null ? "Não informada" : register.status().getDescription());
         status.getStyleClass().add("home-agenda-status");

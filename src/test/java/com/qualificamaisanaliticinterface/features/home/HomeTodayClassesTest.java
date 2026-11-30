@@ -136,13 +136,18 @@ class HomeTodayClassesTest {
 
     @Test
     void shouldShowRecentPersonsCoursesDatesAndRegistrationStatus() throws Exception {
-        summary.recent.complete(List.of(register(1L, "Ana", StatusRegister.ACTIVE), register(2L, "Bruno", StatusRegister.CANCELED)));
+        RegisterDto ana = register(1L, "Ana", StatusRegister.ACTIVE);
+        summary.recent.complete(List.of(
+                new RegisterDto(ana.id(), ana.person(), ana.courseOfInterest(), "2026-11-16T14:30:00", ana.status()),
+                register(2L, "Bruno", StatusRegister.CANCELED)));
         fx(() -> {
             VBox recent = (VBox) home.lookup("#recentRegistersList");
             Assertions.assertEquals(2, recent.getChildren().size());
             Assertions.assertEquals("Ana", ((Label) recent.getChildren().getFirst().lookup(".home-agenda-course")).getText());
             Assertions.assertEquals(course.name(), ((Label) recent.getChildren().getFirst().lookup(".home-agenda-time")).getText());
             Assertions.assertTrue(recent.getChildren().getFirst().lookupAll(".label").stream()
+                    .map(Label.class::cast).anyMatch(label -> "16/11/2026 14:30".equals(label.getText())));
+            Assertions.assertTrue(recent.getChildren().get(1).lookupAll(".label").stream()
                     .map(Label.class::cast).anyMatch(label -> "16/11/2026".equals(label.getText())));
             Assertions.assertEquals("Cancelada", ((Label) recent.getChildren().get(1).lookup(".home-agenda-status")).getText());
             Assertions.assertFalse(home.lookup("#recentRegistersMessage").isManaged());

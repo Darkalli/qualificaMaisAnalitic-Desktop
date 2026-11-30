@@ -12,6 +12,8 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
 public class  TextUtils {
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     public static <T> void configureEmptyText(
             ComboBox<T> combo,
@@ -31,22 +33,32 @@ public class  TextUtils {
     public static String formatDate(String date) {
         if (date == null) return "";
         try {
-            return LocalDate.parse(date).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            return LocalDate.parse(date).format(DATE_FORMAT);
         } catch (DateTimeParseException invalidDate) {
             return date;
         }
     }
 
     public static String formatDateOrDateTime(String date) {
-        if (date == null || !date.contains("T")) {
-            return formatDate(date);
+        return formatDateOrDateTime(date, date == null ? "" : date);
+    }
+
+    public static String formatDateOrDateTime(String date, String fallback) {
+        if (date == null) {
+            return fallback;
         }
         try {
-            return LocalDateTime.parse(date, DateTimeFormatter.ISO_DATE_TIME)
-                    .format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
+            return parseDateOrDateTime(date).format(date.contains("T") ? DATE_TIME_FORMAT : DATE_FORMAT);
         } catch (DateTimeParseException invalidDate) {
-            return date;
+            return fallback;
         }
+    }
+
+    public static LocalDateTime parseDateOrDateTime(String date) {
+        if (date.contains("T")) {
+            return LocalDateTime.parse(date, DateTimeFormatter.ISO_DATE_TIME);
+        }
+        return LocalDate.parse(date).atStartOfDay();
     }
 
     public static String pdfFilename(String title, String name) {

@@ -10,6 +10,7 @@ import com.qualificamaisanaliticinterface.features.enuns.StatusRegister;
 import com.qualificamaisanaliticinterface.features.people.PersonService;
 import com.qualificamaisanaliticinterface.features.registers.RegisterService;
 import com.qualificamaisanaliticinterface.features.registers.dto.RegisterDto;
+import com.qualificamaisanaliticinterface.utils.TextUtils;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -113,9 +114,9 @@ public class HomeSummaryService {
         return classes.findAllPresences(courseClass.course().id(), courseClass.id());
     }
 
-    private LocalDate registerDate(String value) {
+    private LocalDateTime registerDate(String value) {
         try {
-            return value == null ? null : LocalDate.parse(value);
+            return value == null ? null : TextUtils.parseDateOrDateTime(value);
         } catch (DateTimeParseException exception) {
             return null;
         }
