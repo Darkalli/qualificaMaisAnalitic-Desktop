@@ -91,6 +91,14 @@ mvn javafx:run
 
 Na tela de login, abra **Configurações de conexão**. Informe o endereço-base da API sem o sufixo `/api` e, se usar os painéis, informe o endereço do Superset. O botão **Salvar** testa os endereços preenchidos. Reabra o aplicativo para aplicar as alterações.
 
+### Verificação de atualizações
+
+Em **Configurações → Verificar atualizações**, o aplicativo compara a versão instalada com as releases do [Qualifica+ Desktop no GitHub](https://github.com/Darkalli/qualificaMaisAnalitic-Desktop/releases). O rodapé e a consulta usam a versão do pacote gerado pelo `jpackage`. Na execução pelo Maven, usam a versão do projeto.
+
+Para publicar a versão `0.9.2`, gere o MSI com `--app-version 0.9.2` e o mesmo `--win-upgrade-uuid` das instalações anteriores. Anexe `QualificaMais-0.9.2.msi` a uma release com a tag `v0.9.2` e publique a release. Pré-lançamentos publicados também aparecem na consulta. Uma tag como `v0.9.2-beta` usa o mesmo MSI numérico `0.9.2`. Ao encontrar uma versão mais recente, o aplicativo exibe **Baixar instalador no GitHub**.
+
+A consulta usa um repositório público e funciona sem credenciais. Se você distribuir os instaladores em outro repositório público, informe o novo destino pela opção de JVM `-Dqualifica.update.repository=proprietário/repositório`.
+
 ## Tecnologias
 
 - **Java 25**, **JavaFX 21.0.6**, FXML e CSS na interface desktop.

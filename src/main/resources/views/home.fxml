@@ -106,7 +106,7 @@
                 </Button>
             </VBox>
             <Region VBox.vgrow="ALWAYS"/>
-            <Label fx:id="appVersionLabel" text="Versão 0.9.0-beta" alignment="CENTER"
+            <Label fx:id="appVersionLabel" text="Versão indisponível" alignment="CENTER"
                    maxWidth="Infinity" styleClass="sidebar-version"/>
         </VBox>
     </left>

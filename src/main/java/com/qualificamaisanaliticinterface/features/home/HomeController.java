@@ -1,5 +1,6 @@
 package com.qualificamaisanaliticinterface.features.home;
 
+import com.qualificamaisanaliticinterface.config.AppVersion;
 import com.qualificamaisanaliticinterface.features.classes.ClassInfoController;
 import com.qualificamaisanaliticinterface.features.classes.dto.ClassDto;
 import com.qualificamaisanaliticinterface.features.courses.CoursesFormController;
@@ -120,10 +121,7 @@ public class HomeController {
 
     @FXML
     private void initialize() {
-        var module = HomeController.class.getModule().getDescriptor();
-        if (module != null) {
-            module.rawVersion().ifPresent(version -> appVersionLabel.setText("Versão " + version));
-        }
+        AppVersion.current().ifPresent(version -> appVersionLabel.setText("Versão " + version));
         onRefreshSummary();
     }
 
