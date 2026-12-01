@@ -83,6 +83,7 @@ public class ClassesController {
     @FXML
     private void initialize() {
         TextUtils.configureCopy(classesTable);
+        TextUtils.configureDatePicker(dateFilter);
 
         courseColumn.setCellValueFactory(cell ->
                 new ReadOnlyStringWrapper(cell.getValue().course() == null ? "Não informado" : cell.getValue().course().name()));

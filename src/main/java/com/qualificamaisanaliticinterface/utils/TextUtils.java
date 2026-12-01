@@ -5,15 +5,24 @@ import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.util.converter.LocalDateStringConverter;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+import java.util.function.Consumer;
 
 public class  TextUtils {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final DateTimeFormatter DATE_INPUT_FORMAT = DateTimeFormatter.ofPattern("d/M/uuuu")
+            .withResolverStyle(ResolverStyle.STRICT);
+
+    public static void configureDatePicker(DatePicker datePicker) {
+        datePicker.setConverter(new LocalDateStringConverter(DATE_FORMAT, DATE_INPUT_FORMAT));
+    }
 
     public static <T> void configureEmptyText(
             ComboBox<T> combo,
@@ -70,6 +79,14 @@ public class  TextUtils {
     }
 
     public static <T> void configureCopy(TableView<T> table){
+        configureCopy(table, text -> {
+            ClipboardContent content = new ClipboardContent();
+            content.putString(text);
+            Clipboard.getSystemClipboard().setContent(content);
+        });
+    }
+
+    static <T> void configureCopy(TableView<T> table, Consumer<String> copy){
         table.getSelectionModel().setCellSelectionEnabled(true);
         table.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
             if (!event.isShortcutDown() || event.getCode() != KeyCode.C){
@@ -94,10 +111,7 @@ public class  TextUtils {
                 return;
             }
 
-            ClipboardContent content = new ClipboardContent();
-            content.putString(value.toString());
-            Clipboard.getSystemClipboard().setContent(content);
-
+            copy.accept(value.toString());
             event.consume();
         });
     }

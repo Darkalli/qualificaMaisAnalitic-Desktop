@@ -11,13 +11,11 @@ import com.qualificamaisanaliticinterface.features.registers.RegisterService;
 import com.qualificamaisanaliticinterface.features.registers.dto.RegisterDto;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
-import javafx.util.converter.LocalDateStringConverter;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.text.DecimalFormat;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -196,8 +194,8 @@ class ClassesControllerTest {
                 Assertions.assertEquals(5, controller.classesTable.getItems().size());
 
                 controller.courseField.setValue(courseB);
-                LocalDate date = new LocalDateStringConverter().fromString("18/11/2026");
-                controller.dateFilter.setValue(date);
+                controller.dateFilter.getEditor().setText("18/11/2026");
+                controller.dateFilter.commitValue();
                 controller.periodFilter.setValue(Period.NIGHT);
                 controller.search.fire();
                 Assertions.assertEquals(1, controller.classesTable.getItems().size());
@@ -205,8 +203,8 @@ class ClassesControllerTest {
                         controller.classesTable.getItems().getFirst());
 
                 controller.courseField.setValue(courseA);
-                date = new LocalDateStringConverter().fromString("16/11/2026");
-                controller.dateFilter.setValue(date);
+                controller.dateFilter.getEditor().setText("16/11/2026");
+                controller.dateFilter.commitValue();
                 controller.periodFilter.setValue(Period.MORNING);
                 controller.search.fire();
 

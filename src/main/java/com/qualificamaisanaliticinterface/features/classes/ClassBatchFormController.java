@@ -5,6 +5,7 @@ import com.qualificamaisanaliticinterface.features.enuns.Period;
 import com.qualificamaisanaliticinterface.features.enuns.StatusClass;
 import com.qualificamaisanaliticinterface.features.registers.RegisterService;
 import com.qualificamaisanaliticinterface.navigation.Navigator;
+import com.qualificamaisanaliticinterface.utils.TextUtils;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -83,6 +84,8 @@ public class ClassBatchFormController {
 
     @FXML
     private void initialize() {
+        TextUtils.configureDatePicker(startDateField);
+        TextUtils.configureDatePicker(finishDateField);
         startDateField.setValue(LocalDate.now());
         finishDateField.setValue(LocalDate.now().plusDays(1));
 

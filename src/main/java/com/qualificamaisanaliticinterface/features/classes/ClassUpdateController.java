@@ -5,23 +5,20 @@ import com.qualificamaisanaliticinterface.features.courses.CourseService;
 import com.qualificamaisanaliticinterface.features.courses.dto.CourseDto;
 import com.qualificamaisanaliticinterface.features.enuns.Period;
 import com.qualificamaisanaliticinterface.features.registers.RegisterService;
+import com.qualificamaisanaliticinterface.utils.TextUtils;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import javafx.stage.Window;
-import javafx.util.converter.LocalDateStringConverter;
 import org.controlsfx.control.SearchableComboBox;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
-import java.time.format.FormatStyle;
 import java.time.format.ResolverStyle;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.CompletionException;
 
@@ -66,12 +63,7 @@ public class ClassUpdateController {
     @FXML
     private void initialize() {
         add.setDisable(true);
-        String datePattern = DateTimeFormatterBuilder.getLocalizedDateTimePattern(
-                FormatStyle.SHORT, null, dateField.getChronology(), Locale.getDefault());
-        DateTimeFormatter dateParser = DateTimeFormatter.ofPattern(datePattern.replace("y", "u")
-                        .replaceAll("u{2,}", "uuuu"))
-                .withChronology(dateField.getChronology()).withResolverStyle(ResolverStyle.STRICT);
-        dateField.setConverter(new LocalDateStringConverter(null, dateParser));
+        TextUtils.configureDatePicker(dateField);
         configureTime(startField);
         configureTime(finishField);
         courseField.setOnShown(event -> {

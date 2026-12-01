@@ -9,8 +9,6 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.SelectionMode;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.input.Clipboard;
-import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
@@ -97,38 +95,39 @@ public class TextUtilsTest {
                 stage.show();
                 stackPane.applyCss();
                 stackPane.layout();
-                configureCopy(table);
+                AtomicReference<String> copiedText = new AtomicReference<>();
+                configureCopy(table, copiedText::set);
                 Assertions.assertTrue(table.getSelectionModel().isCellSelectionEnabled());
                 table.getSelectionModel().select(0, column);
                 AtomicReference<KeyEvent> dispatched = new AtomicReference<>();
                 table.addEventFilter(KeyEvent.KEY_PRESSED, dispatched::set);
                 KeyEvent copy = keyPress(KeyCode.C, true);
                 Event.fireEvent(table, copy);
-                Assertions.assertEquals("Teste", Clipboard.getSystemClipboard().getString());
+                Assertions.assertEquals("Teste", copiedText.get());
                 Assertions.assertTrue(dispatched.get().isConsumed());
 
-                putOnClipboard("sentinela");
+                copiedText.set("sentinela");
                 KeyEvent otherKey = keyPress(KeyCode.V, true);
                 Event.fireEvent(table, otherKey);
-                Assertions.assertEquals("sentinela", Clipboard.getSystemClipboard().getString());
+                Assertions.assertEquals("sentinela", copiedText.get());
                 Assertions.assertFalse(dispatched.get().isConsumed());
 
                 KeyEvent noShortcut = keyPress(KeyCode.C, false);
                 Event.fireEvent(table, noShortcut);
-                Assertions.assertEquals("sentinela", Clipboard.getSystemClipboard().getString());
+                Assertions.assertEquals("sentinela", copiedText.get());
                 Assertions.assertFalse(dispatched.get().isConsumed());
 
                 table.getSelectionModel().clearSelection();
                 KeyEvent noSelection = keyPress(KeyCode.C, true);
                 Event.fireEvent(table, noSelection);
-                Assertions.assertEquals("sentinela", Clipboard.getSystemClipboard().getString());
+                Assertions.assertEquals("sentinela", copiedText.get());
                 Assertions.assertFalse(dispatched.get().isConsumed());
 
                 column.setCellValueFactory(cell -> new ReadOnlyStringWrapper(null));
                 table.getSelectionModel().select(0, column);
                 KeyEvent nullValue = keyPress(KeyCode.C, true);
                 Event.fireEvent(table, nullValue);
-                Assertions.assertEquals("sentinela", Clipboard.getSystemClipboard().getString());
+                Assertions.assertEquals("sentinela", copiedText.get());
                 Assertions.assertFalse(dispatched.get().isConsumed());
                 return null;
             }finally {
@@ -149,7 +148,8 @@ public class TextUtilsTest {
                 column.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue()));
                 table.getColumns().add(column);
                 table.getItems().addAll("Primeiro", "Segundo");
-                configureCopy(table);
+                AtomicReference<String> copiedText = new AtomicReference<>();
+                configureCopy(table, copiedText::set);
                 table.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
 
                 StackPane stackPane = new StackPane(table);
@@ -162,7 +162,7 @@ public class TextUtilsTest {
                 table.getSelectionModel().select(1, column);
                 String expected = column.getCellData(table.getSelectionModel().getSelectedCells().getFirst().getRow());
                 Event.fireEvent(table, keyPress(KeyCode.C, true));
-                Assertions.assertEquals(expected, Clipboard.getSystemClipboard().getString());
+                Assertions.assertEquals(expected, copiedText.get());
                 return null;
             } finally {
                 stage.close();
@@ -176,9 +176,4 @@ public class TextUtilsTest {
         return new KeyEvent(KeyEvent.KEY_PRESSED, "", "", code, false, shortcut, false, false);
     }
 
-    private static void putOnClipboard(String value) {
-        ClipboardContent content = new ClipboardContent();
-        content.putString(value);
-        Clipboard.getSystemClipboard().setContent(content);
-    }
 }
