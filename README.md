@@ -1,8 +1,6 @@
 # Qualifica+ Ijuí — Desktop
 
 [![Release](https://img.shields.io/github/v/release/Darkalli/qualificaMaisAnalitic-Desktop?include_prereleases&label=Release&style=for-the-badge)](https://github.com/Darkalli/qualificaMaisAnalitic-Desktop/releases)
-[![Baixar para Windows](https://img.shields.io/badge/Baixar%20para-Windows-0078D4?style=for-the-badge)](https://github.com/Darkalli/qualificaMaisAnalitic-Desktop/releases)
-[![Build do instalador](https://github.com/Darkalli/qualificaMaisAnalitic-Desktop/actions/workflows/release.yml/badge.svg?event=push)](https://github.com/Darkalli/qualificaMaisAnalitic-Desktop/actions/workflows/release.yml)
 ![Pré-lançamento](https://img.shields.io/badge/Status-Pr%C3%A9--lan%C3%A7amento-8250DF?style=for-the-badge)
 
 ![Java](https://img.shields.io/badge/Java-25-ED8B00?style=for-the-badge)
