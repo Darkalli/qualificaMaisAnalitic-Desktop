@@ -99,6 +99,19 @@ Para publicar a versão `0.9.2`, gere o MSI com `--app-version 0.9.2` e o mesmo 
 
 A consulta usa um repositório público e funciona sem credenciais. Se você distribuir os instaladores em outro repositório público, informe o novo destino pela opção de JVM `-Dqualifica.update.repository=proprietário/repositório`.
 
+### Lançamento pelo GitHub Actions
+
+Em **Settings → Secrets and variables → Actions → Variables**, crie a variável de repositório `QUALIFICA_MSI_UPGRADE_UUID` com o mesmo UUID passado a `--win-upgrade-uuid` nos instaladores anteriores.
+
+Envie a tag de versão para o commit que deseja lançar:
+
+```powershell
+git tag -a v0.9.2 -m "QualificaMais 0.9.2"
+git push origin v0.9.2
+```
+
+A tag define a versão do JAR e do MSI gerados no GitHub. O workflow roda os testes e cria uma release em rascunho com o instalador. Na página de Releases, baixe e teste o MSI antes de clicar em **Publish release**. O MSI gerado no GitHub usa endereços locais como padrão. Quem já salvou as conexões mantém esses endereços ao atualizar. Em uma instalação nova, configure a API e o Superset no aplicativo.
+
 ## Tecnologias
 
 - **Java 25**, **JavaFX 21.0.6**, FXML e CSS na interface desktop.

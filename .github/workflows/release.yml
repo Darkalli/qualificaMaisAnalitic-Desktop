@@ -1,0 +1,71 @@
+name: Preparar release do Qualifica+
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Testar e gerar o MSI
+        shell: pwsh
+        env:
+          QUALIFICA_MSI_UPGRADE_UUID: ${{ vars.QUALIFICA_MSI_UPGRADE_UUID }}
+        run: |
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          $upgradeId = [guid]::Empty
+          if (-not [guid]::TryParse($env:QUALIFICA_MSI_UPGRADE_UUID, [ref]$upgradeId) -or $upgradeId -eq [guid]::Empty) {
+              throw 'Configure QUALIFICA_MSI_UPGRADE_UUID com o UUID do MSI anterior.'
+          }
+
+          [xml]$pom = Get-Content -Raw pom.xml
+          $pom.project.version = $version
+          $pom.Save((Resolve-Path pom.xml).Path)
+
+          if (-not (Test-Path 'src/main/resources/application.properties')) {
+              @(
+                  'api.base-url=http://localhost:8080/'
+                  'superset-url=http://localhost:8088/'
+              ) | Set-Content -Encoding utf8NoBOM 'src/main/resources/application.properties'
+          }
+
+          $inputDir = 'target/installer-input'
+          mvn -B package org.apache.maven.plugins:maven-dependency-plugin:3.10.0:copy-dependencies `
+              '-DincludeScope=runtime' "-DoutputDirectory=$inputDir"
+          if ($LASTEXITCODE -ne 0) { throw 'O Maven não conseguiu testar ou empacotar o aplicativo.' }
+
+          $jar = "qualificaMaisAnaliticDesktop-$version.jar"
+          Copy-Item -LiteralPath "target/$jar" -Destination "$inputDir/"
+          $env:Path = "${env:ProgramFiles(x86)}\WiX Toolset v3.14\bin;$env:Path"
+          jpackage --type msi --name QualificaMais --app-version $version `
+              --win-upgrade-uuid $($upgradeId.ToString()) --win-menu `
+              --input $inputDir --main-jar $jar `
+              --main-class com.qualificamaisanaliticinterface.Launcher `
+              --add-modules java.se,jdk.crypto.ec,jdk.unsupported `
+              --dest target/instaladores
+          if ($LASTEXITCODE -ne 0) { throw 'O jpackage não conseguiu gerar o MSI.' }
+
+      - name: Criar release em rascunho
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $version = $tag.Substring(1)
+          $installer = "target/instaladores/QualificaMais-$version.msi"
+          gh release create $tag $installer --repo $env:GITHUB_REPOSITORY --verify-tag --draft `
+              --title "QualificaMais $version" --generate-notes
