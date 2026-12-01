@@ -77,6 +77,11 @@ public class RegisterService {
         return apiClient.delete("/api/register", gson.toJson(request));
     }
 
+    public CompletableFuture<String> acknowledgeVacancy(RegisterDto register) {
+        return apiClient.patch("/api/register/" + register.id() + "/vacancy-notices/"
+                + register.vacancyNoticeId() + "/acknowledge", "{}");
+    }
+
     public CompletableFuture<String> reactiveRegister(RegisterDto register) {
         SearchRegisterRequest request = new SearchRegisterRequest(
                 register.person().cpf(), register.courseOfInterest().id());

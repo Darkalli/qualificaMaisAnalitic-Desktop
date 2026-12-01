@@ -21,6 +21,9 @@ import static com.qualificamaisanaliticinterface.utils.TextUtils.configureEmptyT
 public class RegistersController {
     private final RegisterService registerService;
     private List<RegisterDto> allRegisters = List.of();
+    @FXML private javafx.scene.layout.VBox noticeBox;
+    @FXML private Label noticeTitle;
+    @FXML private ListView<RegisterDto> noticeList;
     private boolean loaded;
 
     public RegistersController() {
@@ -58,6 +61,8 @@ public class RegistersController {
 
     @FXML
     private void initialize() {
+        noticeBox.managedProperty().bind(noticeBox.visibleProperty());
+        noticeList.setCellFactory(list -> new VacancyNoticeCell());
         TextUtils.configureCopy(registersTable);
         cpfsColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().person().cpf()));
         namesColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().person().fullName()));
@@ -81,6 +86,12 @@ public class RegistersController {
                 return;
             }
             allRegisters = registers;
+            var notices = registers.stream().filter(r -> r.status() == StatusRegister.ACTIVE
+                    && r.vacancyNoticeId() != null).toList();
+            noticeList.getItems().setAll(notices);
+            noticeTitle.setText(notices.size() == 1 ? "Vaga liberada" : "Vagas liberadas · " + notices.size());
+            noticeList.setPrefHeight(Math.min(3, notices.size()) * noticeList.getFixedCellSize());
+            noticeBox.setVisible(!notices.isEmpty());
             loaded = true;
             CourseDto selectedCourse = courseFilter.getValue();
             courseFilter.getItems().setAll(allRegisters.stream()
@@ -126,8 +137,88 @@ public class RegistersController {
         onSearchClick();
     }
 
+    private class VacancyNoticeCell extends ListCell<RegisterDto> {
+        @Override
+        protected void updateItem(RegisterDto register, boolean empty) {
+            super.updateItem(register, empty);
+            if (empty || register == null) {
+                setGraphic(null);
+                return;
+            }
+            String phone = register.person().personalPhone();
+            if (phone == null || phone.isBlank()) phone = register.person().familyPhone();
+            Label name = new Label(register.person().fullName());
+            name.getStyleClass().add("vacancy-name");
+            String courseName = register.courseOfInterest().name();
+            Label course = new Label(courseName);
+            course.getStyleClass().add("vacancy-contact");
+            boolean hasPhone = phone != null && !phone.isBlank();
+            boolean whatsapp = Boolean.TRUE.equals(register.person().personalPhoneHasWhatsapp())
+                    && hasPhone && phone.equals(register.person().personalPhone());
+            String phoneLabel = whatsapp ? "WhatsApp" : "Telefone";
+            Label contact = new Label(hasPhone ? phoneLabel + ": " + phone : "Telefone não informado");
+            contact.getStyleClass().add("vacancy-contact");
+            MenuButton copy = new MenuButton("Copiar");
+            copy.getStyleClass().addAll("vacancy-action", "vacancy-copy");
+            copy.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+            copy.getItems().addAll(copyItem("Nome", name.getText()), copyItem("Curso", courseName));
+            if (hasPhone) copy.getItems().add(copyItem(phoneLabel, phone));
+            copy.getItems().add(copyItem("Todos os dados", String.join("\n", name.getText(), courseName, contact.getText())));
+            var details = new javafx.scene.layout.GridPane();
+            details.setHgap(12);
+            Label[] values = {name, course, contact};
+            String[] titles = {"Participante", "Curso", phoneLabel};
+            contact.setText(hasPhone ? phone : "Não informado");
+            for (int i = 0; i < values.length; i++) {
+                var column = new javafx.scene.layout.ColumnConstraints();
+                column.setPercentWidth(i == 0 ? 40 : 30);
+                details.getColumnConstraints().add(column);
+                Label title = new Label(titles[i]);
+                title.getStyleClass().add("vacancy-field-title");
+                values[i].setTooltip(new Tooltip(values[i].getText()));
+                var field = new javafx.scene.layout.VBox(3, title, values[i]);
+                field.setMinWidth(0);
+                details.add(field, i, 0);
+            }
+            details.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            details.setMinWidth(0);
+            javafx.scene.layout.HBox.setHgrow(details, javafx.scene.layout.Priority.ALWAYS);
+            Button acknowledge = new Button("Marcar como avisado");
+            acknowledge.getStyleClass().add("vacancy-action");
+            acknowledge.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+            acknowledge.setOnAction(event -> {
+                acknowledge.setDisable(true);
+                registerService.acknowledgeVacancy(register).whenComplete((unused, error) -> Platform.runLater(() -> {
+                    if (error == null) {
+                        loadRegisters();
+                    } else {
+                        acknowledge.setDisable(false);
+                        new Alert(Alert.AlertType.ERROR, "Não foi possível registrar o aviso. Tente novamente.").show();
+                    }
+                }));
+            });
+            var row = new javafx.scene.layout.HBox(12, details, copy, acknowledge);
+            javafx.scene.layout.HBox.setMargin(acknowledge, new javafx.geometry.Insets(0, 0, 0, 20));
+            row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            row.prefWidthProperty().bind(widthProperty().subtract(24));
+            setGraphic(row);
+        }
+    }
+
+    private MenuItem copyItem(String label, String value) {
+        MenuItem item = new MenuItem(label);
+        item.getStyleClass().add("vacancy-copy-item");
+        item.setOnAction(event -> {
+            var content = new javafx.scene.input.ClipboardContent();
+            content.putString(value);
+            javafx.scene.input.Clipboard.getSystemClipboard().setContent(content);
+        });
+        return item;
+    }
+
     private void showLoadError(Throwable failure) {
         loaded = false;
+        noticeBox.setVisible(false);
         Throwable cause = failure;
         while (cause instanceof CompletionException && cause.getCause() != null) {
             cause = cause.getCause();

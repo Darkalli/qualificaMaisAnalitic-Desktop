@@ -20,6 +20,10 @@
                 </graphic>
             </Button>
         </HBox>
+        <VBox fx:id="noticeBox" minHeight="-Infinity" visible="false" managed="false" stylesheets="@../../../css/vacancy.css" styleClass="vacancy-panel" spacing="2">
+            <Label fx:id="noticeTitle" wrapText="true" minHeight="-Infinity" styleClass="box-lower-title"/>
+            <ListView fx:id="noticeList" fixedCellSize="54" minHeight="-Infinity" maxHeight="-Infinity" styleClass="vacancy-list"/>
+        </VBox>
         <VBox styleClass="box" spacing="12">
             <HBox alignment="CENTER_LEFT">
                 <Label styleClass="title, icon-heading" text="Buscar e filtros">
