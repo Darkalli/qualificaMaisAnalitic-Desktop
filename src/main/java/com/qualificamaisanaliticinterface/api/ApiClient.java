@@ -137,6 +137,14 @@ public class ApiClient {
     }
 
     public CompletableFuture<String> patch(String path, String json) {
+        return sendUpdate(path, json, "PATCH", "Não foi possível atualizar a pessoa.");
+    }
+
+    public CompletableFuture<String> put(String path, String json) {
+        return sendUpdate(path, json, "PUT", "Não foi possível concluir a atualização.");
+    }
+
+    private CompletableFuture<String> sendUpdate(String path, String json, String method, String failureMessage) {
         if (path == null || !path.startsWith("/api/")) {
             return CompletableFuture.failedFuture(
                     new IllegalArgumentException("Informe um caminho iniciado por /api/."));
@@ -152,7 +160,7 @@ public class ApiClient {
                 .header("Accept", "application/json")
                 .header("Content-Type", "application/json")
                 .header("Authorization", "Bearer " + session.token())
-                .method("PATCH", HttpRequest.BodyPublishers.ofString(json))
+                .method(method, HttpRequest.BodyPublishers.ofString(json))
                 .build();
         return client.sendAsync(request, HttpResponse.BodyHandlers.ofString())
                 .thenApply(response -> {
@@ -166,7 +174,7 @@ public class ApiClient {
                         case 403 -> "Você não tem permissão para esta operação.";
                         case 404 -> "Recurso não encontrada.";
                         case 409 -> "A atualização conflita com os dados existentes.";
-                        default -> "Não foi possível atualizar a pessoa.";
+                        default -> failureMessage;
                     };
                     try {
                         ErrorDto error = gson.fromJson(response.body(), ErrorDto.class);

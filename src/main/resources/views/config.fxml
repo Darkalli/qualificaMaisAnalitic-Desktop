@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.DialogPane?>
 <?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
@@ -39,6 +40,19 @@
                            accessibleText="URL do Superset" maxWidth="Infinity"
                            GridPane.columnIndex="1" GridPane.rowIndex="1"/>
             </GridPane>
+            <VBox fx:id="sheetsSection" spacing="10" styleClass="config-fields" managed="false" visible="false">
+                <Label text="Google Sheets" styleClass="config-field-label"/>
+                <CheckBox fx:id="sheetsEnabled" text="Ativar coleta automática de inscrições"
+                          styleClass="config-field-label"/>
+                <Label text="ID da planilha" styleClass="config-field-label" labelFor="${spreadsheetIdField}"/>
+                <TextField fx:id="spreadsheetIdField" promptText="ID que aparece após /d/ no link da planilha"
+                           onAction="#onSaveSheetsClick"/>
+                <Label fx:id="sheetsStatus" wrapText="true" managed="false" visible="false"/>
+                <HBox alignment="CENTER_RIGHT">
+                    <Button fx:id="saveSheetsButton" text="Salvar coleta" onAction="#onSaveSheetsClick"
+                            styleClass="icon-button"/>
+                </HBox>
+            </VBox>
             <VBox spacing="8">
                 <Label text="Os endereços salvos serão usados ao reabrir o aplicativo."
                        styleClass="config-description" wrapText="true"/>
@@ -54,7 +68,7 @@
                             <FontIcon iconLiteral="fas-sync-alt"/>
                         </graphic>
                     </Button>
-                    <Button fx:id="saveButton" text="Salvar" onAction="#onSaveClick"
+                    <Button fx:id="saveButton" text="Salvar conexões" onAction="#onSaveClick"
                             defaultButton="true" styleClass="icon-button">
                         <graphic>
                             <FontIcon iconLiteral="fas-save"/>

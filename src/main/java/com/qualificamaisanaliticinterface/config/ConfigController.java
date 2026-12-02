@@ -1,12 +1,19 @@
 package com.qualificamaisanaliticinterface.config;
 
+import com.google.gson.Gson;
+import com.qualificamaisanaliticinterface.api.ApiClient;
+import com.qualificamaisanaliticinterface.api.ApiException;
+import com.qualificamaisanaliticinterface.config.dto.SheetsSettings;
+import com.qualificamaisanaliticinterface.session.UserSession;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.awt.Desktop;
@@ -15,6 +22,8 @@ import java.net.URI;
 import java.util.concurrent.CompletionException;
 
 public class ConfigController {
+    private static final String SHEETS_SETTINGS_PATH = "/api/sheets/settings";
+
     @FXML
     private DialogPane configPane;
     @FXML
@@ -31,9 +40,21 @@ public class ConfigController {
     private Label updateStatus;
     @FXML
     private Hyperlink downloadUpdateLink;
+    @FXML
+    private VBox sheetsSection;
+    @FXML
+    private CheckBox sheetsEnabled;
+    @FXML
+    private TextField spreadsheetIdField;
+    @FXML
+    private Button saveSheetsButton;
+    @FXML
+    private Label sheetsStatus;
 
     private final ConnectionVerifier verifier;
     private final UpdateService updateService = new UpdateService();
+    private final Gson gson = new Gson();
+    private ApiClient sheetsApi;
 
     public ConfigController() {
         this(new ConnectionVerifier());
@@ -48,6 +69,78 @@ public class ConfigController {
         AppConfig.ConnectionAddresses addresses = AppConfig.configuredAddresses();
         apiUrlField.setPromptText(addresses.api());
         supersetUrlField.setPromptText(addresses.superset());
+
+        var session = UserSession.current();
+        if (session != null && session.user() != null && "ADMIN".equals(session.user().role())) {
+            sheetsSection.setManaged(true);
+            sheetsSection.setVisible(true);
+            sheetsApi = new ApiClient();
+            loadSheetsSettings();
+        }
+    }
+
+    private void loadSheetsSettings() {
+        setSheetsEditingDisabled(true);
+        showSheetsFeedback("Carregando configuração da coleta...", false);
+        sheetsApi.get(SHEETS_SETTINGS_PATH)
+                .thenApply(json -> gson.fromJson(json, SheetsSettings.class))
+                .whenComplete((settings, failure) -> Platform.runLater(() -> {
+                    if (failure != null || settings == null || settings.spreadsheetId() == null) {
+                        showSheetsFailure(failure, "Não foi possível carregar a configuração da coleta.");
+                        return;
+                    }
+                    sheetsEnabled.setSelected(settings.enabled());
+                    spreadsheetIdField.setText(settings.spreadsheetId());
+                    sheetsStatus.setManaged(false);
+                    sheetsStatus.setVisible(false);
+                    setSheetsEditingDisabled(false);
+                }));
+    }
+
+    @FXML
+    private void onSaveSheetsClick() {
+        String spreadsheetId = spreadsheetIdField.getText().strip();
+        boolean enabled = sheetsEnabled.isSelected();
+        if ((enabled || !spreadsheetId.isEmpty()) && !spreadsheetId.matches("[A-Za-z0-9_-]{1,255}")) {
+            showSheetsFeedback("Informe um ID de planilha válido.", true);
+            return;
+        }
+
+        setSheetsEditingDisabled(true);
+        showSheetsFeedback("Salvando configuração da coleta...", false);
+        String json = gson.toJson(new SheetsSettings(enabled, spreadsheetId));
+        sheetsApi.put(SHEETS_SETTINGS_PATH, json).whenComplete((response, failure) -> Platform.runLater(() -> {
+            setSheetsEditingDisabled(false);
+            if (failure != null) {
+                showSheetsFailure(failure, "Não foi possível salvar a configuração da coleta.");
+                return;
+            }
+            spreadsheetIdField.setText(spreadsheetId);
+            showSheetsFeedback(enabled ? "Coleta automática ativada." : "Coleta automática desativada.", false);
+        }));
+    }
+
+    private void setSheetsEditingDisabled(boolean disabled) {
+        sheetsEnabled.setDisable(disabled);
+        spreadsheetIdField.setDisable(disabled);
+        saveSheetsButton.setDisable(disabled);
+    }
+
+    private void showSheetsFailure(Throwable failure, String fallback) {
+        Throwable cause = failure instanceof CompletionException ? failure.getCause() : failure;
+        if (cause instanceof ApiException apiError) {
+            String message = apiError.getStatusCode() == 404
+                    ? "Atualize a API para configurar a coleta pelo aplicativo."
+                    : apiError.getMessage();
+            showSheetsFeedback(message, true);
+            return;
+        }
+        showSheetsFeedback(fallback, true);
+    }
+
+    private void showSheetsFeedback(String message, boolean error) {
+        Stage stage = configPane.getScene() == null ? null : (Stage) configPane.getScene().getWindow();
+        showFeedback(sheetsStatus, message, error, stage);
     }
 
     @FXML
@@ -169,6 +262,8 @@ public class ConfigController {
         label.getStyleClass().add(error ? "config-error" : "config-description");
         label.setManaged(true);
         label.setVisible(true);
-        stage.sizeToScene();
+        if (stage != null) {
+            stage.sizeToScene();
+        }
     }
 }

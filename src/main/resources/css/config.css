@@ -40,6 +40,14 @@
     -fx-font-weight: bold;
 }
 
+.config-dialog #sheetsEnabled > .box {
+    -fx-padding: 2px;
+}
+
+.config-dialog #sheetsEnabled > .box > .mark {
+    -fx-padding: 4px;
+}
+
 .config-dialog .text-field {
     -fx-background-color: #1f2e49;
     -fx-background-insets: 0;
