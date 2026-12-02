@@ -1,11 +1,6 @@
 # Qualifica+ Ijuí — Desktop
 
-[![Release](https://img.shields.io/github/v/release/Darkalli/qualificaMaisAnalitic-Desktop?include_prereleases&label=Release&style=for-the-badge)](https://github.com/Darkalli/qualificaMaisAnalitic-Desktop/releases)
-![Pré-lançamento](https://img.shields.io/badge/Status-Pr%C3%A9--lan%C3%A7amento-8250DF?style=for-the-badge)
-
-![Java](https://img.shields.io/badge/Java-25-ED8B00?style=for-the-badge)
-![JavaFX](https://img.shields.io/badge/JavaFX-21.0.6-007396?style=for-the-badge)
-![Maven](https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
+[![Release](https://img.shields.io/github/v/release/Darkalli/qualificaMaisAnalitic-Desktop?include_prereleases&label=Release&style=for-the-badge)](https://github.com/Darkalli/qualificaMaisAnalitic-Desktop/releases) ![Pré-lançamento](https://img.shields.io/badge/Status-Pr%C3%A9--lan%C3%A7amento-8250DF?style=for-the-badge)
 
 Cliente desktop do **Qualifica+ Ijuí** para gestão de pessoas, cursos, inscrições, aulas e presenças. O aplicativo usa a API Qualifica para autenticação, cadastros e emissão de PDFs, e abre os painéis do Superset na área de Estatísticas.
 
@@ -115,6 +110,8 @@ git push origin v0.9.2
 A tag define a versão do JAR e do MSI gerados no GitHub. O workflow roda os testes e cria uma release em rascunho com o instalador. Na página de Releases, baixe e teste o MSI antes de clicar em **Publish release**. O MSI gerado no GitHub usa endereços locais como padrão. Quem já salvou as conexões mantém esses endereços ao atualizar. Em uma instalação nova, configure a API e o Superset no aplicativo.
 
 ## Tecnologias
+
+![Java](https://img.shields.io/badge/Java-25-ED8B00?style=for-the-badge) ![JavaFX](https://img.shields.io/badge/JavaFX-21.0.6-007396?style=for-the-badge) ![Maven](https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
 
 - **Java 25**, **JavaFX 21.0.6**, FXML e CSS na interface desktop.
 - **Maven** para dependências e execução.
