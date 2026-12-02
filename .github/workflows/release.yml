@@ -56,7 +56,7 @@ jobs:
               --input $inputDir --main-jar $jar `
               --main-class com.qualificamaisanaliticinterface.Launcher `
               --add-modules java.se,jdk.crypto.ec,jdk.unsupported `
-              --icon 'docs/images/qualifica-mais.ico'
+              --icon 'docs/images/qualifica-mais.ico' `
               --dest target/instaladores
           if ($LASTEXITCODE -ne 0) { throw 'O jpackage não conseguiu gerar o MSI.' }
 
