@@ -53,6 +53,30 @@
     -fx-text-fill: #8a9bb8;
 }
 
+.calendar-toggle:selected {
+    -fx-background-color: #9a3412;
+}
+
+.weekly-calendar,
+.weekly-calendar > .viewport {
+    -fx-background-color: #1e2c46;
+    -fx-background-radius: 8;
+}
+
+.weekly-calendar .label {
+    -fx-text-fill: #cbd5e1;
+}
+
+.weekly-calendar .label.calendar-pending {
+    -fx-text-fill: #fdba74;
+    -fx-font-weight: bold;
+}
+
+.weekly-calendar .calendar-open {
+    -fx-font-size: 12px;
+    -fx-padding: 5 10;
+}
+
 .batch-preview {
     -fx-background-color: #405170, #1e2c46;
 }

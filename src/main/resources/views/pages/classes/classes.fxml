@@ -16,7 +16,12 @@
           AnchorPane.bottomAnchor="0"
           AnchorPane.leftAnchor="0">
         <HBox spacing="16" alignment="CENTER_LEFT">
-            <Label styleClass="box-lower-sub-title" text="Encontre aqui as aulas realizadas, realizando ou a realizar"/>
+            <ToggleButton fx:id="showCalendar" text="Calendário semanal" onAction="#onCalendarClick"
+                          styleClass="button, icon-button, calendar-toggle">
+                <graphic>
+                    <FontIcon iconLiteral="fas-calendar-week"/>
+                </graphic>
+            </ToggleButton>
             <Region HBox.hgrow="ALWAYS"/>
             <VBox alignment="CENTER" styleClass="box">
                 <Label styleClass="box-lower-title" alignment="CENTER" text="Média de presença"/>
@@ -109,6 +114,28 @@
                                  prefWidth="200"/>
                 </columns>
             </TableView>
+            <VBox fx:id="calendarPane" visible="false" spacing="12" VBox.vgrow="ALWAYS">
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Button fx:id="previousWeek" text="‹" accessibleText="Semana anterior"
+                            onAction="#onPreviousWeek" styleClass="icon-button"/>
+                    <Button text="Hoje" onAction="#onCurrentWeek" styleClass="icon-button"/>
+                    <Button fx:id="nextWeek" text="›" accessibleText="Próxima semana"
+                            onAction="#onNextWeek" styleClass="icon-button"/>
+                    <Label fx:id="weekLabel" styleClass="box-lower-title"/>
+                </HBox>
+                <ScrollPane fitToWidth="true" pannable="true" styleClass="weekly-calendar" VBox.vgrow="ALWAYS">
+                    <content>
+                        <GridPane fx:id="weekGrid" hgap="8" vgap="8" style="-fx-padding: 8;">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="19"/>
+                                <ColumnConstraints percentWidth="27"/>
+                                <ColumnConstraints percentWidth="27"/>
+                                <ColumnConstraints percentWidth="27"/>
+                            </columnConstraints>
+                        </GridPane>
+                    </content>
+                </ScrollPane>
+            </VBox>
         </VBox>
     </VBox>
 </AnchorPane>

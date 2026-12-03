@@ -16,6 +16,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.text.DecimalFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -28,6 +29,51 @@ class ClassesControllerTest {
     @BeforeAll
     static void startJavaFx() {
         startFx();
+    }
+
+    @Test
+    void shouldShowPendingAttendanceOnlyInItsWeek() throws Exception {
+        CourseDto course = course();
+        ClassDto lesson = new ClassDto(1L, "2026-01-12", Period.MORNING,
+                "08:00", "10:00", StatusClass.ACTIVE, course);
+        RegisterService registers = new RegisterService() {
+            @Override public CompletableFuture<List<CourseDto>> findCourses() {
+                return CompletableFuture.completedFuture(List.of(course));
+            }
+        };
+        ClassService classes = new ClassService() {
+            @Override public CompletableFuture<List<ClassDto>> findAll() {
+                return CompletableFuture.completedFuture(List.of(lesson));
+            }
+
+            @Override public CompletableFuture<List<PresenceDto>> findAllPresences(Long courseId, Long classId) {
+                return CompletableFuture.completedFuture(List.of());
+            }
+        };
+        ClassesController controller = new ClassesController(registers, classes);
+        Stage stage = openStage("classes.fxml", controller);
+        try {
+            fx(() -> {
+                controller.dateFilter.setValue(LocalDate.of(2026, 1, 14));
+                ((ToggleButton) stage.getScene().lookup("#showCalendar")).fire();
+                return null;
+            });
+            fx(() -> {
+                Assertions.assertFalse(controller.classesTable.isVisible());
+                Assertions.assertEquals("12/01/2026 a 18/01/2026", ((Label) stage.getScene().lookup("#weekLabel")).getText());
+                Assertions.assertEquals("Chamada pendente", ((Label) stage.getScene().lookup(".calendar-pending")).getText());
+                Assertions.assertFalse(stage.getScene().lookup(".calendar-open").isDisabled());
+                ((Button) stage.getScene().lookup("#nextWeek")).fire();
+                Assertions.assertEquals("19/01/2026 a 25/01/2026", ((Label) stage.getScene().lookup("#weekLabel")).getText());
+                Assertions.assertNull(stage.getScene().lookup(".calendar-open"));
+                return null;
+            });
+        } finally {
+            fx(() -> {
+                stage.close();
+                return null;
+            });
+        }
     }
 
     @Test

@@ -29,6 +29,7 @@ public class ClassPresenceActionsCell extends TableCell<PersonDto, Void> {
     private final HBox buttons;
 
     private final Map<Long, PresenceStatus> presences;
+    private final Map<Long, PresenceStatus> savedPresences;
     private boolean restoringSelection;
 
     @FXML
@@ -37,7 +38,11 @@ public class ClassPresenceActionsCell extends TableCell<PersonDto, Void> {
             radio.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
                 if (event.getButton() == MouseButton.PRIMARY
                         && radio.isSelected()) {
-                    presenceGroup.selectToggle(null);
+                    var row = getTableRow();
+                    var person = row == null ? null : row.getItem();
+                    if (person != null && savedPresences.get(person.id()) == null) {
+                        presenceGroup.selectToggle(null);
+                    }
                     event.consume();
                 }
             });
@@ -93,7 +98,12 @@ public class ClassPresenceActionsCell extends TableCell<PersonDto, Void> {
     }
 
     public ClassPresenceActionsCell(Map<Long, PresenceStatus> presences) {
+        this(presences, Map.of());
+    }
+
+    ClassPresenceActionsCell(Map<Long, PresenceStatus> presences, Map<Long, PresenceStatus> savedPresences) {
         this.presences = presences;
+        this.savedPresences = savedPresences;
         FXMLLoader loader = new FXMLLoader(com.qualificamaisanaliticinterface.features.classes.ClassesActionsCell.class.getResource("/views/pages/classes/class-presence-actions.fxml"));
         try {
             loader.setController(this);

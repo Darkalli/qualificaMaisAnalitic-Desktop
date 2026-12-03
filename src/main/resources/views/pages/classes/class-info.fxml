@@ -31,11 +31,20 @@
                         <Label fx:id="finishField" maxWidth="Infinity" styleClass="search-field"/>
                     </VBox>
             </GridPane>
-            <Label text="Registro de presenças" styleClass="title, icon-heading">
-                <graphic>
-                    <FontIcon iconLiteral="fas-clipboard-check"/>
-                </graphic>
-            </Label>
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <Label text="Registro de presenças" styleClass="title, icon-heading">
+                    <graphic>
+                        <FontIcon iconLiteral="fas-clipboard-check"/>
+                    </graphic>
+                </Label>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="markPresent" text="Marcar pendentes como presentes" onAction="#onMarkPresent"
+                        styleClass="icon-button">
+                    <tooltip>
+                        <Tooltip text="Preenche quem está sem marcação. As escolhas podem ser ajustadas antes de salvar."/>
+                    </tooltip>
+                </Button>
+            </HBox>
             <TableView styleClass="table" fx:id="peopleTable"
                        VBox.vgrow="ALWAYS">
                 <columnResizePolicy>

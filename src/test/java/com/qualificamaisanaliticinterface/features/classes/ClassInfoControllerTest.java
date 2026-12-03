@@ -253,17 +253,19 @@ class ClassInfoControllerTest {
                 assertPresence(controller.peopleTable, c, PresenceStatus.PRESENT);
                 assertPresence(controller.peopleTable, d, null);
 
-                Assertions.assertFalse(controller.peopleTable.isDisabled());
-                TableRow<?> rowB = getTableRow(b, controller.peopleTable);
-                TableRow<?> rowC = getTableRow(c, controller.peopleTable);
-                TableRow<?> rowD = getTableRow(d, controller.peopleTable);
+                ((Button) stage.getScene().lookup("#markPresent")).fire();
+                stage.getScene().getRoot().layout();
+                assertPresence(controller.peopleTable, d, PresenceStatus.PRESENT);
 
+                Assertions.assertFalse(controller.peopleTable.isDisabled());
+                assertPresence(controller.peopleTable, b, PresenceStatus.ABSENT);
+                TableRow<?> rowB = getTableRow(b, controller.peopleTable);
                 RadioButton radioB = (RadioButton) rowB.lookup("#" + "justified");
-                RadioButton radioC = (RadioButton) rowC.lookup("#" + "absent");
-                RadioButton radioD = (RadioButton) rowD.lookup("#" + "present");
                 radioB.fire();
+                assertPresence(controller.peopleTable, c, PresenceStatus.PRESENT);
+                TableRow<?> rowC = getTableRow(c, controller.peopleTable);
+                RadioButton radioC = (RadioButton) rowC.lookup("#" + "absent");
                 radioC.fire();
-                radioD.fire();
                 controller.confirm.fire();
                 Assertions.assertEquals(Map.of(4L, PresenceStatus.PRESENT), addedPresences);
                 Assertions.assertEquals(Map.of(2L, PresenceStatus.JUSTIFIED, 3L, PresenceStatus.ABSENT), updatedPresences);

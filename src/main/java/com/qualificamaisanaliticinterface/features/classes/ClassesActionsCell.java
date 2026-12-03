@@ -4,6 +4,7 @@ import com.qualificamaisanaliticinterface.features.classes.dto.ClassDto;
 import com.qualificamaisanaliticinterface.navigation.Navigator;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.TableCell;
 import javafx.scene.layout.HBox;
 
@@ -13,9 +14,15 @@ import java.io.UncheckedIOException;
 public class ClassesActionsCell extends TableCell<ClassDto, Void> {
     private final HBox buttons;
     private final Runnable onClassesChanged;
+    private final Runnable onPresenceSaved;
 
     public ClassesActionsCell(Runnable onClassesChanged) {
+        this(onClassesChanged, onClassesChanged);
+    }
+
+    ClassesActionsCell(Runnable onClassesChanged, Runnable onPresenceSaved) {
         this.onClassesChanged = onClassesChanged;
+        this.onPresenceSaved = onPresenceSaved;
         FXMLLoader loader = new FXMLLoader(ClassesActionsCell.class.getResource("/views/pages/classes/class-actions.fxml"));
         try {
             loader.setController(this);
@@ -34,8 +41,14 @@ public class ClassesActionsCell extends TableCell<ClassDto, Void> {
     @FXML
     public void onClassInfoClick() throws IOException {
         ClassDto courseClass = getTableRow().getItem();
-        Navigator.openForm(getScene(), "/views/pages/classes/class-info.fxml",
-                (ClassInfoController controller) -> controller.setClass(courseClass));
+        openAttendance(getScene(), courseClass, onPresenceSaved);
+    }
+
+    static void openAttendance(Scene scene, ClassDto courseClass, Runnable onPresenceSaved) throws IOException {
+        Navigator.openForm(scene, "/views/pages/classes/class-info.fxml", (ClassInfoController controller) -> {
+            controller.setOnSaved(onPresenceSaved);
+            controller.setClass(courseClass);
+        });
     }
 
     @FXML

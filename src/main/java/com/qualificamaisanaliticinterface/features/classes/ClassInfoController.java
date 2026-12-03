@@ -2,10 +2,8 @@ package com.qualificamaisanaliticinterface.features.classes;
 
 import com.qualificamaisanaliticinterface.api.ApiException;
 import com.qualificamaisanaliticinterface.features.classes.dto.ClassDto;
-import com.qualificamaisanaliticinterface.features.classes.dto.PresenceDto;
 import com.qualificamaisanaliticinterface.features.enuns.PresenceStatus;
 import com.qualificamaisanaliticinterface.features.enuns.StatusRegister;
-import com.qualificamaisanaliticinterface.features.people.PersonService;
 import com.qualificamaisanaliticinterface.features.people.dto.PersonDto;
 import com.qualificamaisanaliticinterface.features.registers.RegisterService;
 import com.qualificamaisanaliticinterface.features.registers.dto.RegisterDto;
@@ -17,8 +15,6 @@ import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Window;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,7 +26,6 @@ public class ClassInfoController {
 
     private final RegisterService registerService;
     private final ClassService classService;
-    private final PersonService personService = new PersonService();
 
     public ClassInfoController() {
         this(new RegisterService(), new ClassService());
@@ -62,13 +57,14 @@ public class ClassInfoController {
     public Button confirm;
     @FXML
     public Button close;
+    @FXML
+    private Button markPresent;
 
     private final Map<Long, PresenceStatus> presences = new HashMap<>();
     private final Map<Long, PresenceStatus> savedPresences = new HashMap<>();
 
     private ClassDto classDto;
-    private RegisterDto registerDto;
-    private List<PersonDto> allPeople = List.of();
+    private Runnable onSaved = () -> {};
 
     private boolean savingPresences;
     private double dragOffsetX;
@@ -83,44 +79,55 @@ public class ClassInfoController {
 
     public void setClass(ClassDto classDto) {
         this.classDto = classDto;
-        getPeople(classDto.course().id())
-                .whenComplete((people, error) -> Platform.runLater(() -> {
-                    if (error != null) {
-                        info.setText("Não foi possível carregar as pessoas.");
-                        return;
-                    }
-                    peopleTable.getItems().setAll(people);
-                    namesColumn.setCellValueFactory(cell ->
-                            new ReadOnlyStringWrapper(cell.getValue().fullName())
-                    );
-                }));
+        namesColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().fullName()));
         personActionsColumn.setCellFactory(column ->
-                new ClassPresenceActionsCell(presences));
+                new ClassPresenceActionsCell(presences, savedPresences));
         courseField.setText(classDto.course().name());
-        dateField.setText(classDto.day() == null ? "Não informada"
-                : LocalDate.parse(classDto.day()).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        dateField.setText(TextUtils.formatDateOrDateTime(classDto.day(), "Não informada"));
         startField.setText(classDto.start());
         finishField.setText(classDto.finish());
 
         confirm.setDisable(true);
+        markPresent.setDisable(true);
         peopleTable.setDisable(true);
-        classService.findAllPresences(classDto.course().id(), classDto.id())
-                .whenComplete((list, failure) -> Platform.runLater(() -> {
-                    if (failure != null){
+        var peopleRequest = getPeople(classDto.course().id());
+        var presenceRequest = classService.findAllPresences(classDto.course().id(), classDto.id());
+        CompletableFuture.allOf(peopleRequest, presenceRequest).whenComplete((ignored, failure) ->
+                Platform.runLater(() -> {
+                    if (peopleRequest.isCompletedExceptionally()) {
+                        showLoadError(failure);
+                        return;
+                    }
+                    var people = peopleRequest.join();
+                    if (failure != null) {
                         info.setText("Não foi possível carregar as presenças.");
                         return;
                     }
                     savedPresences.clear();
                     presences.clear();
-
-                    list.forEach(dto -> savedPresences.put(dto.person().id(), dto.status()));
-
-                    presences.putAll(savedPresences);
+                    presenceRequest.join().stream().filter(dto -> dto.person() != null)
+                            .forEach(dto -> savedPresences.put(dto.person().id(), dto.status()));
+                    savedPresences.forEach((id, status) -> {
+                        if (status != null) {
+                            presences.put(id, status);
+                        }
+                    });
+                    peopleTable.getItems().setAll(people);
                     peopleTable.refresh();
-
                     peopleTable.setDisable(false);
+                    markPresent.setDisable(people.isEmpty());
                     confirm.setDisable(false);
                 }));
+    }
+
+    @FXML
+    private void onMarkPresent() {
+        peopleTable.getItems().forEach(person -> presences.putIfAbsent(person.id(), PresenceStatus.PRESENT));
+        peopleTable.refresh();
+    }
+
+    void setOnSaved(Runnable onSaved) {
+        this.onSaved = onSaved;
     }
 
     public CompletableFuture<List<PersonDto>> getPeople(Long courseId) {
@@ -178,6 +185,9 @@ public class ClassInfoController {
             savedIds.forEach(personId ->
                     savedPresences.put(personId, selections.get(personId))
             );
+            if (!savedIds.isEmpty()) {
+                onSaved.run();
+            }
             if (failure != null){
                 peopleTable.refresh();
                 Throwable cause = failure;
