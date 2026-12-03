@@ -53,6 +53,25 @@
     -fx-text-fill: #8a9bb8;
 }
 
+.batch-preview {
+    -fx-background-color: #405170, #1e2c46;
+}
+
+.batch-preview .list-cell {
+    -fx-background-color: #1e2c46;
+    -fx-text-fill: #e2e8f0;
+    -fx-padding: 7 10;
+}
+
+.batch-preview .list-cell:needs-attention {
+    -fx-text-fill: #fdba74;
+    -fx-font-weight: bold;
+}
+
+.batch-preview .list-cell:filled:selected {
+    -fx-background-color: #405170;
+}
+
 .clear-filters,
 .clear-filters:visited {
     -fx-text-fill: #E67E22;

@@ -373,39 +373,49 @@
     -fx-border-color: #E67E22;
 }
 
-.table .scroll-bar {
+.table .scroll-bar,
+.batch-preview .scroll-bar {
     -fx-background-color: #1f2e49;
     -fx-pref-width: 12px;
     -fx-padding: 2px;
 }
 
-.table .scroll-bar .track {
+.table .scroll-bar .track,
+.batch-preview .scroll-bar .track,
+.batch-preview .scroll-bar .track-background {
     -fx-background-color: transparent;
     -fx-background-insets: 0;
     -fx-border-color: transparent;
 }
 
-.table .scroll-bar .thumb {
+.table .scroll-bar .thumb,
+.batch-preview .scroll-bar .thumb {
     -fx-background-color: #405170;
     -fx-background-insets: 0;
     -fx-background-radius: 6px;
 }
 
-.table .scroll-bar .thumb:hover {
+.table .scroll-bar .thumb:hover,
+.batch-preview .scroll-bar .thumb:hover {
     -fx-background-color: #647899;
 }
 
-.table .scroll-bar .thumb:pressed {
+.table .scroll-bar .thumb:pressed,
+.batch-preview .scroll-bar .thumb:pressed {
     -fx-background-color: #E67E22;
 }
 
 .table .scroll-bar .increment-button,
-.table .scroll-bar .decrement-button {
+.table .scroll-bar .decrement-button,
+.batch-preview .scroll-bar .increment-button,
+.batch-preview .scroll-bar .decrement-button {
     -fx-background-color: transparent;
 }
 
 .table .scroll-bar .increment-arrow,
-.table .scroll-bar .decrement-arrow {
+.table .scroll-bar .decrement-arrow,
+.batch-preview .scroll-bar .increment-arrow,
+.batch-preview .scroll-bar .decrement-arrow {
     -fx-background-color: #94a3b8;
 }
 .date-picker-popup {

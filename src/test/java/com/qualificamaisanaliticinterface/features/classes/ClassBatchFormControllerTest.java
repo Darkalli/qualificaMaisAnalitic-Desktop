@@ -124,6 +124,13 @@ class ClassBatchFormControllerTest {
             long id = 0L;
 
             @Override
+            public CompletableFuture<List<ClassDto>> findAll() {
+                return CompletableFuture.completedFuture(List.of(
+                        new ClassDto(10L, "2026-11-12", Period.NIGHT, "19:00", "21:00", StatusClass.ACTIVE, course),
+                        new ClassDto(11L, "2026-11-13", Period.NIGHT, "18:00", "20:00", StatusClass.ACTIVE, course)));
+            }
+
+            @Override
             public CompletableFuture<String> addClass(String day, Period period, String start, String finish, StatusClass status, Long courseId) {
                 Assertions.assertEquals(course.id(), courseId);
                 classes.put(id, new ClassDto(id++, day, period, start, finish, status, course));
@@ -149,7 +156,16 @@ class ClassBatchFormControllerTest {
                 controller.finishField.setText("22:30");
                 Assertions.assertFalse(controller.add.isDisabled());
                 controller.add.fire();
-
+                Assertions.assertTrue(classes.isEmpty());
+                return null;
+            });
+            fx(() -> {
+                ListView<?> preview = (ListView<?>) stage.getScene().lookup("#previewDays");
+                Assertions.assertTrue(preview.isVisible());
+                Assertions.assertEquals(7, preview.getItems().size());
+                assertPreviewRow(preview, 0, "12/11/2026   •   Horário sobreposto a outra aula");
+                assertPreviewRow(preview, 1, "13/11/2026   •   A cadastrar");
+                controller.add.fire();
                 Assertions.assertEquals(7, classes.size());
 
                 List<String> expectedDays = List.of(
@@ -252,17 +268,22 @@ class ClassBatchFormControllerTest {
             }
         };
         Map<Long, ClassDto> addedClasses = new HashMap<>();
-        Map<Long, Integer> attempts = new HashMap<>();
+        Map<String, Integer> attempts = new HashMap<>();
         List<Long> failedIds = new ArrayList<>();
 
         ClassService fakeClassService = new ClassService() {
             private int calls = 0;
             long id;
             @Override
+            public CompletableFuture<List<ClassDto>> findAll() {
+                return CompletableFuture.completedFuture(List.copyOf(addedClasses.values()));
+            }
+
+            @Override
             public CompletableFuture<String> addClass(String day, Period period, String start, String finish, StatusClass status, Long courseId) {
                 Assertions.assertEquals(course.id(), courseId);
                 calls++;
-                attempts.merge(id, 1, Integer::sum);
+                attempts.merge(day, 1, Integer::sum);
                 if (calls == 2) {
                     failedIds.add(id);
                     return CompletableFuture.failedFuture(new RuntimeException("Falha simulada"));
@@ -293,11 +314,24 @@ class ClassBatchFormControllerTest {
                 return null;
             });
             fx(() -> {
+                Assertions.assertTrue(addedClasses.isEmpty());
+                controller.add.fire();
+                return null;
+            });
+            fx(() -> {
                 Assertions.assertEquals(6, addedClasses.size());
                 Assertions.assertEquals(1, failedIds.size());
-                Assertions.assertEquals("Falha simulada", controller.info.getText());
+                Assertions.assertTrue(controller.info.getText().contains("Falha simulada"));
                 Assertions.assertTrue(stage.isShowing());
                 Assertions.assertFalse(controller.add.isDisabled());
+                controller.add.fire();
+                return null;
+            });
+            fx(() -> {
+                Assertions.assertEquals(7, addedClasses.size());
+                Assertions.assertEquals(2, attempts.get("2026-11-13"));
+                Assertions.assertEquals(1, attempts.get("2026-11-12"));
+                Assertions.assertFalse(stage.isShowing());
                 return null;
             });
         } finally {
@@ -309,4 +343,10 @@ class ClassBatchFormControllerTest {
 
     }
 
+    private static <T> void assertPreviewRow(ListView<T> preview, int index, String expected) {
+        ListCell<T> cell = preview.getCellFactory().call(preview);
+        cell.updateListView(preview);
+        cell.updateIndex(index);
+        Assertions.assertEquals(expected, cell.getText());
+    }
 }

@@ -1,5 +1,6 @@
 package com.qualificamaisanaliticinterface.features.classes;
 
+import com.qualificamaisanaliticinterface.features.classes.dto.ClassDto;
 import com.qualificamaisanaliticinterface.features.courses.dto.CourseDto;
 import com.qualificamaisanaliticinterface.features.enuns.Period;
 import com.qualificamaisanaliticinterface.features.enuns.StatusClass;
@@ -7,11 +8,13 @@ import com.qualificamaisanaliticinterface.features.registers.RegisterService;
 import com.qualificamaisanaliticinterface.navigation.Navigator;
 import com.qualificamaisanaliticinterface.utils.TextUtils;
 import javafx.application.Platform;
+import javafx.css.PseudoClass;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import org.controlsfx.control.SearchableComboBox;
@@ -21,14 +24,14 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.stream.Collectors;
 
 public class ClassBatchFormController {
 
@@ -77,6 +80,36 @@ public class ClassBatchFormController {
     @FXML
     public RadioButton saturday;
 
+    @FXML
+    private VBox fields;
+    @FXML
+    private VBox preview;
+    @FXML
+    private Label previewSummary;
+    @FXML
+    private ListView<BatchDay> previewDays;
+    @FXML
+    private Button edit;
+
+    private CourseDto batchCourse;
+    private Period batchPeriod;
+    private boolean submitted;
+    private boolean busy;
+
+    private static final DateTimeFormatter DISPLAY_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final PseudoClass NEEDS_ATTENTION = PseudoClass.getPseudoClass("needs-attention");
+
+    private enum BatchStatus { READY, REGISTERED, CREATED, FAILED }
+
+    private record BatchDay(ClassSchedule schedule, boolean overlap, BatchStatus status, String error) {
+        BatchDay withStatus(BatchStatus status, String error) {
+            return new BatchDay(schedule, overlap, status, error);
+        }
+
+        boolean pending() {
+            return status == BatchStatus.READY || status == BatchStatus.FAILED;
+        }
+    }
 
     private Runnable onAdded;
     private double dragOffsetX;
@@ -88,6 +121,33 @@ public class ClassBatchFormController {
         TextUtils.configureDatePicker(finishDateField);
         startDateField.setValue(LocalDate.now());
         finishDateField.setValue(LocalDate.now().plusDays(1));
+        preview.managedProperty().bind(preview.visibleProperty());
+        fields.visibleProperty().bind(preview.visibleProperty().not());
+        fields.managedProperty().bind(fields.visibleProperty());
+        edit.managedProperty().bind(edit.visibleProperty());
+        info.visibleProperty().bind(info.textProperty().isNotEmpty());
+        info.managedProperty().bind(info.visibleProperty());
+        previewDays.setCellFactory(view -> new ListCell<>() {
+            @Override
+            protected void updateItem(BatchDay day, boolean empty) {
+                super.updateItem(day, empty);
+                pseudoClassStateChanged(NEEDS_ATTENTION, !empty && day != null
+                        && (day.status() == BatchStatus.FAILED || (day.status() == BatchStatus.READY && day.overlap())));
+                if (empty || day == null) {
+                    setText(null);
+                    setTooltip(null);
+                    return;
+                }
+                String detail = switch (day.status()) {
+                    case READY -> day.overlap() ? "Horário sobreposto a outra aula" : "A cadastrar";
+                    case REGISTERED -> "Já cadastrada";
+                    case CREATED -> "Cadastrada";
+                    case FAILED -> "Falha no cadastro";
+                };
+                setText(day.schedule().start().format(DISPLAY_DATE) + "   •   " + detail);
+                setTooltip(day.error() == null ? null : new Tooltip(day.error()));
+            }
+        });
 
         startField.setTextFormatter(new TextFormatter<String>(change -> {
             String text = change.getControlNewText();
@@ -132,7 +192,7 @@ public class ClassBatchFormController {
                 courseField.setValue(selectedCourse == null ? null : courses.stream()
                         .filter(course -> course.id().equals(selectedCourse.id())).findFirst().orElse(null));
                 add.setDisable(courses.isEmpty());
-                info.setText(courses.isEmpty() ? "Cadastre um curso antes de criar uma inscrição." : "");
+                info.setText(courses.isEmpty() ? "Cadastre um curso antes de criar aulas." : "");
             });
             return null;
         }).exceptionally(failure -> {
@@ -143,13 +203,24 @@ public class ClassBatchFormController {
 
     @FXML
     private void onClickAddClassInBatch() {
+        if (busy) {
+            return;
+        }
+        if (preview.isVisible()) {
+            submitPreview();
+            return;
+        }
+        buildPreview();
+    }
+
+    private void buildPreview() {
         LocalDate startDate;
         LocalDate finishDate;
         CourseDto course = courseField.getValue();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm").withResolverStyle(ResolverStyle.STRICT);
 
 
-        if (course == null){
+        if (course == null || course.id() == null) {
             showError(new IllegalArgumentException("Informe o curso"));
             return;
         }
@@ -182,76 +253,138 @@ public class ClassBatchFormController {
             showError(new IllegalArgumentException("Informe uma hora válida."));
             return;
         }
-
-        Period period;
-        LocalTime morning = LocalTime.of(12, 0),
-                afternoon = LocalTime.of(18, 0);
-        if (start.isBefore(morning)) {
-            period = Period.MORNING;
-        } else if (start.isBefore(afternoon)) {
-            period = Period.AFTERNOON;
-        } else {
-            period = Period.NIGHT;
+        if (start.equals(finish)) {
+            info.setText("Informe horários diferentes para o início e o fim da aula.");
+            return;
         }
 
-        Set<DayOfWeek> includedDays = new HashSet<>();
-        if(sunday.isSelected()){
-            includedDays.add(DayOfWeek.SUNDAY);
-        }
-        if(monday.isSelected()){
-            includedDays.add(DayOfWeek.MONDAY);
-        }
-        if(tuesday.isSelected()){
-            includedDays.add(DayOfWeek.TUESDAY);
-        }
-        if(wednesday.isSelected()){
-            includedDays.add(DayOfWeek.WEDNESDAY);
-        }
-        if(thursday.isSelected()){
-            includedDays.add(DayOfWeek.THURSDAY);
-        }
-        if(friday.isSelected()){
-            includedDays.add(DayOfWeek.FRIDAY);
-        }
-        if(saturday.isSelected()){
-            includedDays.add(DayOfWeek.SATURDAY);
-        }
-
-        if(includedDays.isEmpty()){
+        Map<DayOfWeek, RadioButton> weekdays = Map.of(DayOfWeek.SUNDAY, sunday, DayOfWeek.MONDAY, monday,
+                DayOfWeek.TUESDAY, tuesday, DayOfWeek.WEDNESDAY, wednesday, DayOfWeek.THURSDAY, thursday,
+                DayOfWeek.FRIDAY, friday, DayOfWeek.SATURDAY, saturday);
+        if (weekdays.values().stream().noneMatch(RadioButton::isSelected)) {
             showError(new IllegalArgumentException("Selecione pelo menos um dia da semana."));
             return;
         }
-        List<LocalDate> days = startDate.datesUntil(finishDate.plusDays(1)).toList().stream()
-                .filter(date -> includedDays.contains(date.getDayOfWeek())).toList();
-
-        info.setText("");
-        formDialogPane.getContent().setDisable(true);
-        List<CompletableFuture<String>> requests = new ArrayList<>();
-
-
-        for(LocalDate date : days) {
-            try {
-                assert course != null;
-                CompletableFuture<String> request = classService.addClass(date.toString(), period, start.toString(), finish.toString(), StatusClass.ACTIVE, course.id());
-                requests.add(request);
-            } catch (DateTimeParseException e) {
-                showError(new IllegalArgumentException("Informe uma hora válida."));
-                return;
-            }
+        var schedules = startDate.datesUntil(finishDate.plusDays(1))
+                .filter(date -> weekdays.get(date.getDayOfWeek()).isSelected())
+                .map(date -> ClassSchedule.of(date, start, finish)).toList();
+        if (schedules.isEmpty()) {
+            info.setText("Nenhuma data corresponde aos dias da semana selecionados.");
+            return;
         }
 
-        CompletableFuture<Void> batch = CompletableFuture.allOf(requests.toArray(new CompletableFuture<?>[0]))
-                .whenComplete((response, failure) -> Platform.runLater(() -> {
-                    formDialogPane.getContent().setDisable(false);
-                    if (failure != null) {
-                        showError(failure);
-                        return;
-                    }
-                    close.getScene().getWindow().hide();
-                    if (onAdded != null) {
-                        onAdded.run();
-                    }
+        setBusy(true, "Consultando os horários cadastrados...");
+        classService.findAll().whenComplete((lessons, failure) -> Platform.runLater(() -> {
+            setBusy(false, "");
+            if (failure != null) {
+                showError(failure);
+                return;
+            }
+            var scheduled = scheduledLessons(lessons);
+            var existingTimes = scheduled.stream().map(ClassSchedule::of)
+                    .filter(Objects::nonNull).toList();
+            var courseTimes = scheduled.stream().filter(lesson -> lesson.course() != null
+                            && course.id().equals(lesson.course().id()))
+                    .map(ClassSchedule::of).filter(Objects::nonNull)
+                    .collect(Collectors.toSet());
+            var days = schedules.stream().map(schedule -> new BatchDay(schedule,
+                    existingTimes.stream().anyMatch(schedule::overlaps),
+                    courseTimes.contains(schedule) ? BatchStatus.REGISTERED : BatchStatus.READY, null)).toList();
+            batchCourse = course;
+            batchPeriod = start.isBefore(LocalTime.NOON) ? Period.MORNING
+                    : start.isBefore(LocalTime.of(18, 0)) ? Period.AFTERNOON : Period.NIGHT;
+            previewSummary.setText(course.name() + "   •   " + start + " – " + finish + "   •   " + days.size() + " data(s)");
+            previewDays.getItems().setAll(days);
+            preview.setVisible(true);
+            edit.setVisible(true);
+            add.setText("Confirmar cadastro");
+            add.setDisable(days.stream().noneMatch(BatchDay::pending));
+        }));
+    }
+
+    private void submitPreview() {
+        setBusy(true, "Cadastrando as aulas...");
+        List<BatchDay> current = List.copyOf(previewDays.getItems());
+        CompletableFuture<List<ClassDto>> existing = submitted
+                ? classService.findAll().thenApply(this::scheduledLessons)
+                : CompletableFuture.completedFuture(List.of());
+        submitted = true;
+        edit.setVisible(false);
+        existing.thenCompose(lessons -> {
+            CompletableFuture<List<BatchDay>> result = CompletableFuture.completedFuture(new ArrayList<>());
+            for (BatchDay day : current) {
+                result = result.thenCompose(days -> submitDay(day, lessons).thenApply(updated -> {
+                    days.add(updated);
+                    return days;
                 }));
+            }
+            return result;
+        }).whenComplete((days, failure) -> Platform.runLater(() -> {
+            setBusy(false, "");
+            if (failure != null) {
+                add.setText("Tentar falhas novamente");
+                showError(failure);
+                return;
+            }
+            finishSubmission(current, days);
+        }));
+    }
+
+    private CompletableFuture<BatchDay> submitDay(BatchDay day, List<ClassDto> existing) {
+        if (!day.pending()) {
+            return CompletableFuture.completedFuture(day);
+        }
+        if (existing.stream().anyMatch(lesson -> day.schedule().matches(lesson, batchCourse.id()))) {
+            return CompletableFuture.completedFuture(day.withStatus(BatchStatus.REGISTERED, null));
+        }
+        return CompletableFuture.completedFuture(day).thenCompose(ignored ->
+                classService.addClass(day.schedule().start().toLocalDate().toString(), batchPeriod,
+                        day.schedule().start().toLocalTime().toString(), day.schedule().end().toLocalTime().toString(),
+                        StatusClass.ACTIVE, batchCourse.id()))
+                .handle((response, failure) -> failure == null
+                        ? day.withStatus(BatchStatus.CREATED, null)
+                        : day.withStatus(BatchStatus.FAILED, errorMessage(failure)));
+    }
+
+    private void finishSubmission(List<BatchDay> before, List<BatchDay> days) {
+        previewDays.getItems().setAll(days);
+        if (onAdded != null && days.stream().filter(BatchDay::pending).count()
+                < before.stream().filter(BatchDay::pending).count()) {
+            onAdded.run();
+        }
+        var failed = days.stream().filter(BatchDay::pending).toList();
+        if (failed.isEmpty()) {
+            close.getScene().getWindow().hide();
+            return;
+        }
+        add.setText("Tentar falhas novamente");
+        info.setText(failed.size() + " data(s) com falha. " + failed.getFirst().error());
+    }
+
+    private List<ClassDto> scheduledLessons(List<ClassDto> lessons) {
+        return lessons.stream().filter(lesson -> lesson.statusClass() != StatusClass.CANCELED).toList();
+    }
+
+    @FXML
+    private void onEditPreview() {
+        preview.setVisible(false);
+        edit.setVisible(false);
+        add.setText("Ver prévia");
+        add.setDisable(false);
+        info.setText("");
+    }
+
+    private void setBusy(boolean busy, String message) {
+        this.busy = busy;
+        fields.setDisable(busy);
+        add.setDisable(busy);
+        edit.setDisable(busy);
+        close.setDisable(busy);
+        if (formDialogPane.getHeader() != null
+                && formDialogPane.getHeader().lookup(".window-close") instanceof Button windowClose) {
+            windowClose.setDisable(busy);
+        }
+        info.setText(message);
     }
 
     public void onClickAddClassPage(ActionEvent actionEvent) {
@@ -274,14 +407,18 @@ public class ClassBatchFormController {
     }
 
     private void showError(Throwable failure) {
+        info.setText(errorMessage(failure));
+        if (info.getScene() != null && info.getScene().getWindow() instanceof Stage stage) {
+            stage.sizeToScene();
+        }
+    }
+
+    private String errorMessage(Throwable failure) {
         Throwable cause = failure;
         while (cause instanceof CompletionException && cause.getCause() != null) {
             cause = cause.getCause();
         }
-        info.setText(cause.getMessage() == null ? "Não foi possível criar as aulas." : cause.getMessage());
-        if (info.getScene() != null && info.getScene().getWindow() instanceof Stage stage) {
-            stage.sizeToScene();
-        }
+        return cause.getMessage() == null ? "Não foi possível concluir a operação." : cause.getMessage();
     }
 
     public void setOnAdded(Runnable onAdded) {
