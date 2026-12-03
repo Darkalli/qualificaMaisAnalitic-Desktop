@@ -63,16 +63,41 @@ public class CoursesFormController {
         try {
             startDate = startField.getConverter().fromString(startField.getEditor().getText());
             if (startDate == null) {
-                throw new IllegalArgumentException("Informe a data de inicio.");
+                showError(new IllegalArgumentException("Informe a data de inicio."));
+                return;
             }
             finishDate = finishField.getConverter().fromString(finishField.getEditor().getText());
             if (finishDate == null) {
-                throw new IllegalArgumentException("Informe a data de finalização.");
+                showError(new IllegalArgumentException("Informe a data de finalização."));
+                return;
             }
         } catch (RuntimeException invalidDate) {
             showError(new IllegalArgumentException("Informe uma data válida."));
             return;
         }
+        if(nameField.getText() == null ||nameField.getText().isEmpty()){
+            showError(new IllegalArgumentException("Informe um nome para o curso."));
+            return;
+        }
+
+        if(descriptionField.getText() == null ||descriptionField.getText().isEmpty()){
+            showError(new IllegalArgumentException("Informe uma descrição para o curso."));
+            return;
+        }
+
+        if(periodField.getValue() == null){
+            showError(new IllegalArgumentException("Informe um periodo para o curso."));
+            return;
+        }
+
+        if(maxStudents.getText() == null ||maxStudents.getText().isEmpty()){
+            showError(new IllegalArgumentException("Informe um máximo de alunos para o curso para o curso."));
+            return;
+        } else if(!maxStudents.getText().matches("\\d+")){
+            showError(new IllegalArgumentException("O máximo de alunos deve ser um número."));
+            return;
+        }
+
         info.setText("");
         formDialogPane.getContent().setDisable(true);
         courseService.addCourse(nameField.getText(), descriptionField.getText(), startDate.toString(),finishDate.toString(), StatusCourse.ACTIVE, periodField.getValue(), Integer.valueOf(maxStudents.getText()))
