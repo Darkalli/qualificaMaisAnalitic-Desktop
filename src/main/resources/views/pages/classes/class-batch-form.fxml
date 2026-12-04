@@ -24,7 +24,7 @@
                     <Label text="Final das aulas" styleClass="box-lower-sub-title"/>
                     <DatePicker fx:id="finishDateField" maxWidth="Infinity" styleClass="register-date"/>
                 </VBox>
-                <HBox>
+                <HBox fx:id="weekdayInput" styleClass="weekday-input">
                     <VBox alignment="CENTER" spacing="3" minWidth="0" prefWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS">
                         <Label text="Domingo" styleClass="presence-caption" wrapText="true" alignment="CENTER"
                                textAlignment="CENTER" minHeight="28" prefHeight="28" maxWidth="64"/>

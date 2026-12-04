@@ -1,5 +1,7 @@
 package com.qualificamaisanaliticinterface.features.users;
 
+import com.qualificamaisanaliticinterface.api.ApiException;
+import com.qualificamaisanaliticinterface.utils.FormValidation;
 import com.qualificamaisanaliticinterface.features.courses.dto.CourseDto;
 import com.qualificamaisanaliticinterface.features.enuns.Period;
 import com.qualificamaisanaliticinterface.features.enuns.StatusCourse;
@@ -20,6 +22,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
 public class UserUpdateController {
+    private final FormValidation validation = new FormValidation();
 
     @FXML
     public DialogPane updateDialogPane;
@@ -64,8 +67,17 @@ public class UserUpdateController {
     @FXML
     private void onClickUpdateUser() {
         info.setText("");
+        validation.clear();
+        String username = userField.getText().strip();
+        validation.check(userField, username.matches("[a-zA-Z0-9._-]{3,64}"),
+                "Use de 3 a 64 caracteres: letras, números, ponto, hífen ou sublinhado.");
+        validation.check(roleSelection, roleSelection.getValue() != null, "Selecione uma função.");
+        if (validation.hasErrors()) {
+            validation.resize(updateDialogPane);
+            return;
+        }
         updateDialogPane.getContent().setDisable(true);
-        userService.updateUser(id, userField.getText(), roleSelection.getValue())
+        userService.updateUser(id, username, roleSelection.getValue())
                 .whenComplete((response, failure) -> Platform.runLater(() -> {
                     updateDialogPane.getContent().setDisable(false);
                     if (failure != null) {
@@ -92,6 +104,11 @@ public class UserUpdateController {
         Throwable cause = failure;
         while (cause instanceof CompletionException && cause.getCause() != null) {
             cause = cause.getCause();
+        }
+        if (cause instanceof ApiException apiError && apiError.isDuplicateRecord()) {
+            validation.check(userField, false, "Este nome de usuário já está em uso.");
+            validation.resize(updateDialogPane);
+            return;
         }
         info.setText(cause.getMessage() == null ? "Não foi possível atualizar o usuário." : cause.getMessage());
         if (info.getScene() != null && info.getScene().getWindow() instanceof Stage stage) {

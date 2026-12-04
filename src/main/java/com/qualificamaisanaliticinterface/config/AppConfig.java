@@ -77,7 +77,7 @@ public final class AppConfig {
         }
     }
 
-    private static String normalizeInput(String input, String current, String field, boolean api) {
+    static String normalizeInput(String input, String current, String field, boolean api) {
         if (input.isBlank()) {
             return "";
         }

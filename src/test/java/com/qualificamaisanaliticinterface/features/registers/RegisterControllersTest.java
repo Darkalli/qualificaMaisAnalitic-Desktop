@@ -1,5 +1,6 @@
 package com.qualificamaisanaliticinterface.features.registers;
 
+import javafx.scene.control.Label;
 import com.qualificamaisanaliticinterface.features.enuns.StatusRegister;
 import com.qualificamaisanaliticinterface.features.people.PersonService;
 import com.qualificamaisanaliticinterface.features.people.dto.PersonDto;
@@ -40,7 +41,7 @@ class RegisterControllersTest {
 
         fx(() -> {
             controller.add.fire();
-            assertEquals("Selecione a pessoa e o curso para continuar.", controller.info.getText());
+            assertEquals("Selecione uma pessoa com CPF cadastrado.", ((Label) controller.formDialogPane.lookup("#personFieldError")).getText());
             assertFalse(controller.formDialogPane.getContent().isDisable());
             return null;
         });
@@ -55,7 +56,7 @@ class RegisterControllersTest {
             controller.courseField.setValue(course());
             controller.dateField.getEditor().setText("data inválida");
             controller.add.fire();
-            assertEquals("Informe uma data de inscrição válida.", controller.info.getText());
+            assertEquals("Informe uma data válida no formato dd/mm/aaaa.", ((Label) controller.formDialogPane.lookup("#dateFieldError")).getText());
             assertFalse(controller.formDialogPane.getContent().isDisable());
             return null;
         });

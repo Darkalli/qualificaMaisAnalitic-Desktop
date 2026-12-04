@@ -1,6 +1,6 @@
 package com.qualificamaisanaliticinterface.features.courses;
 
-import com.qualificamaisanaliticinterface.features.enuns.Gender;
+import com.qualificamaisanaliticinterface.utils.FormValidation;
 import com.qualificamaisanaliticinterface.features.enuns.Period;
 import com.qualificamaisanaliticinterface.features.enuns.StatusCourse;
 import javafx.application.Platform;
@@ -14,6 +14,7 @@ import java.time.LocalDate;
 import java.util.concurrent.CompletionException;
 
 public class CoursesFormController {
+    private final FormValidation validation = new FormValidation();
 
     private final CourseService courseService = new CourseService();
 
@@ -44,63 +45,36 @@ public class CoursesFormController {
 
     @FXML
     private void initialize() {
+        FormValidation.configureDatePicker(startField);
+        FormValidation.configureDatePicker(finishField);
         startField.setValue(LocalDate.now());
         finishField.setValue(LocalDate.now().plusDays(1));
         periodField.getItems().setAll(Period.values());
-
-        maxStudents.setTextFormatter(new TextFormatter<String>(change -> {
-            String text = change.getControlNewText();
-            if (!text.matches("\\d*")) {
-                return null;
-            }
-            return change;
-        }));
     }
+
     @FXML
     private void onClickAddCourse() {
-        LocalDate startDate;
-        LocalDate finishDate;
-        try {
-            startDate = startField.getConverter().fromString(startField.getEditor().getText());
-            if (startDate == null) {
-                showError(new IllegalArgumentException("Informe a data de inicio."));
-                return;
-            }
-            finishDate = finishField.getConverter().fromString(finishField.getEditor().getText());
-            if (finishDate == null) {
-                showError(new IllegalArgumentException("Informe a data de finalização."));
-                return;
-            }
-        } catch (RuntimeException invalidDate) {
-            showError(new IllegalArgumentException("Informe uma data válida."));
-            return;
-        }
-        if(nameField.getText() == null ||nameField.getText().isEmpty()){
-            showError(new IllegalArgumentException("Informe um nome para o curso."));
-            return;
-        }
-
-        if(descriptionField.getText() == null ||descriptionField.getText().isEmpty()){
-            showError(new IllegalArgumentException("Informe uma descrição para o curso."));
-            return;
-        }
-
-        if(periodField.getValue() == null){
-            showError(new IllegalArgumentException("Informe um periodo para o curso."));
-            return;
-        }
-
-        if(maxStudents.getText() == null ||maxStudents.getText().isEmpty()){
-            showError(new IllegalArgumentException("Informe um máximo de alunos para o curso para o curso."));
-            return;
-        } else if(!maxStudents.getText().matches("\\d+")){
-            showError(new IllegalArgumentException("O máximo de alunos deve ser um número."));
-            return;
-        }
-
         info.setText("");
+        validation.clear();
+        String name = nameField.getText();
+        validation.check(nameField, !name.isBlank() && name.length() <= 255,
+                "Informe o nome do curso com até 255 caracteres.");
+        String description = descriptionField.getText();
+        validation.check(descriptionField, !description.isBlank() && description.length() <= 255,
+                "Informe a descrição do curso com até 255 caracteres.");
+        validation.check(periodField, periodField.getValue() != null, "Selecione o período do curso.");
+        Integer capacity = validation.integer(maxStudents, 1, "Informe um número inteiro de vagas maior que zero.");
+        LocalDate startDate = validation.date(startField, "Informe a data inicial do curso.");
+        LocalDate finishDate = validation.date(finishField, "Informe a data final do curso.");
+        validation.check(finishField, startDate == null || finishDate == null || !finishDate.isBefore(startDate),
+                "A data final deve ser igual ou posterior à data inicial.", startField);
+        if (validation.hasErrors()) {
+            validation.resize(formDialogPane);
+            return;
+        }
         formDialogPane.getContent().setDisable(true);
-        courseService.addCourse(nameField.getText(), descriptionField.getText(), startDate.toString(),finishDate.toString(), StatusCourse.ACTIVE, periodField.getValue(), Integer.valueOf(maxStudents.getText()))
+        courseService.addCourse(name, description, startDate.toString(), finishDate.toString(),
+                StatusCourse.ACTIVE, periodField.getValue(), capacity)
                 .whenComplete((response, failure) -> Platform.runLater(() -> {
                     formDialogPane.getContent().setDisable(false);
                     if (failure != null) {

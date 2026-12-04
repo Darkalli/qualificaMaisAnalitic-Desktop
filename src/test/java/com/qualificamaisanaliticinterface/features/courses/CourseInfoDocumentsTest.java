@@ -3,11 +3,14 @@ package com.qualificamaisanaliticinterface.features.courses;
 import com.qualificamaisanaliticinterface.features.courses.dto.CourseDto;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -42,6 +45,12 @@ class CourseInfoDocumentsTest {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/pages/courses/course-info.fxml"));
             loader.setControllerFactory(type -> controller);
             DialogPane pane = loader.load();
+            Scene scene = new Scene(pane);
+            scene.getStylesheets().add(getClass().getResource("/css/application.css").toExternalForm());
+            scene.getStylesheets().add(getClass().getResource("/css/navigation.css").toExternalForm());
+            scene.getStylesheets().add(getClass().getResource("/css/boxes.css").toExternalForm());
+            scene.getStylesheets().add(getClass().getResource("/css/tables.css").toExternalForm());
+            pane.applyCss();
             controller.setCourse(new CourseDto(37L, "Informática: Módulo 1", null, null, null, null, null, null));
 
             Button enrollmentList = documentButton(pane, "Relação de inscritos");
@@ -50,18 +59,25 @@ class CourseInfoDocumentsTest {
             CheckBox includeContact = (CheckBox) pane.lookup("#includeContact");
             DatePicker start = (DatePicker) pane.lookup("#reportStart");
             DatePicker finish = (DatePicker) pane.lookup("#reportFinish");
-            Label periodError = (Label) pane.lookup("#reportPeriodError");
 
             schedule.fire();
             start.getEditor().setText("31/02/2026");
+            assertDoesNotThrow(start::commitValue);
+            assertEquals("31/02/2026", start.getEditor().getText());
             attendance.fire();
-            assertTrue(periodError.isVisible());
+            Label startError = (Label) pane.lookup("#reportStartError");
+            assertTrue(startError.isVisible());
+            VBox dateColumn = (VBox) start.getParent();
+            assertSame(startError, dateColumn.getChildren().get(dateColumn.getChildren().indexOf(start) + 1));
+            pane.applyCss();
+            assertEquals(Color.web("#f87171"), start.getBorder().getStrokes().getFirst().getTopStroke());
+            assertEquals(Color.web("#f87171"), startError.getTextFill());
             assertEquals(1, downloads.size());
 
             start.getEditor().setText("10/11/2026");
             finish.getEditor().setText("09/11/2026");
             schedule.fire();
-            assertTrue(periodError.isVisible());
+            assertTrue(pane.lookup("#reportFinishError").isVisible());
             assertEquals(1, downloads.size());
 
             assertTrue(includeContact.isSelected());
@@ -70,8 +86,8 @@ class CourseInfoDocumentsTest {
             assertFalse(includeContact.isSelected());
             enrollmentList.fire();
             finish.getEditor().setText("20/11/2026");
+            assertFalse(pane.lookup("#reportFinishError").isVisible());
             attendance.fire();
-            assertFalse(periodError.isVisible());
             start.getEditor().clear();
             schedule.fire();
             assertEquals(List.of(

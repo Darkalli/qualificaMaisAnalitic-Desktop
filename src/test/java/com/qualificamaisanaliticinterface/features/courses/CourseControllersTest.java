@@ -1,5 +1,6 @@
 package com.qualificamaisanaliticinterface.features.courses;
 
+import javafx.scene.control.Label;
 import com.qualificamaisanaliticinterface.features.courses.dto.CourseDto;
 import com.qualificamaisanaliticinterface.features.enuns.Period;
 import com.qualificamaisanaliticinterface.features.enuns.StatusCourse;
@@ -42,7 +43,7 @@ class CourseControllersTest {
             CoursesFormController controller = load("course-form.fxml");
             controller.startField.getEditor().setText("data inválida");
             controller.add.fire();
-            assertEquals("Informe uma data válida.", controller.info.getText());
+            assertEquals("Informe uma data válida no formato dd/mm/aaaa.", ((Label) controller.formDialogPane.lookup("#startFieldError")).getText());
             assertFalse(controller.formDialogPane.getContent().isDisable());
         });
     }
@@ -53,7 +54,7 @@ class CourseControllersTest {
             CoursesFormController controller = load("course-form.fxml");
             controller.finishField.getEditor().setText("data inválida");
             controller.add.fire();
-            assertEquals("Informe uma data válida.", controller.info.getText());
+            assertEquals("Informe uma data válida no formato dd/mm/aaaa.", ((Label) controller.formDialogPane.lookup("#finishFieldError")).getText());
             assertFalse(controller.formDialogPane.getContent().isDisable());
         });
     }
@@ -79,7 +80,7 @@ class CourseControllersTest {
             controller.setCourse(course(StatusCourse.ACTIVE));
             controller.finishField.getEditor().setText("data inválida");
             controller.add.fire();
-            assertEquals("Informe uma data válida.", controller.info.getText());
+            assertEquals("Informe uma data válida no formato dd/mm/aaaa.", ((Label) controller.formDialogPane.lookup("#finishFieldError")).getText());
             assertFalse(controller.formDialogPane.getContent().isDisable());
         });
     }

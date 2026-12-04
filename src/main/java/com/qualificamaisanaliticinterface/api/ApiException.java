@@ -8,6 +8,10 @@ public class ApiException extends RuntimeException{
         this.statusCode = statusCode;
     }
 
+    public boolean isDuplicateRecord() {
+        return statusCode == 409 && "Já existe um registro com os dados informados.".equals(getMessage());
+    }
+
     public int getStatusCode() {
         return statusCode;
     }

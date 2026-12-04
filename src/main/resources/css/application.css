@@ -330,3 +330,37 @@
     -fx-background-color: #991b1b;
     -fx-effect: none;
 }
+
+.label.field-error,
+.content .label.field-error,
+.side-menu .label.field-error {
+    -fx-text-fill: #f87171;
+    -fx-font-size: 12px;
+}
+
+.text-field:invalid,
+.text-field:invalid:focused,
+.password-input:invalid > .text-field,
+.password-input:invalid > .text-field:focused,
+.combo-box-base:invalid,
+.combo-box-base:invalid:focused,
+.combo-box-base:invalid:showing,
+.search-field.text-field:invalid,
+.filter-field.combo-box-base:invalid,
+#disabilitiesField:invalid > .combo-box,
+#disabilitiesField:invalid > .combo-box:focused,
+#disabilitiesField:invalid > .combo-box:showing,
+.date-picker:invalid > .text-field,
+.register-date.date-picker:invalid,
+.table-view:invalid,
+.config-dialog .text-field:invalid,
+.config-dialog .text-field:invalid:focused,
+.weekday-input:invalid {
+    -fx-border-color: #f87171;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+}
+
+.weekday-input:invalid {
+    -fx-border-insets: -4px;
+}

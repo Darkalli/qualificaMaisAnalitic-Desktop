@@ -29,6 +29,7 @@ class HelloControllerTest {
     private MemoryTokenStore store;
     private FakeAuthService auth;
     private TestController controller;
+    private Parent root;
     private TextField username;
     private PasswordField password;
     private CheckBox persist;
@@ -49,7 +50,7 @@ class HelloControllerTest {
             controller = new TestController(auth, new SessionService(store, new StubHttpClient(), BASE_URL, CLOCK));
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/login.fxml"));
             loader.setControllerFactory(type -> controller);
-            Parent root = loader.load();
+            root = loader.load();
             username = (TextField) loader.getNamespace().get("userField");
             password = (PasswordField) loader.getNamespace().get("passwordField");
             persist = (CheckBox) loader.getNamespace().get("persistLoginCheckBox");
@@ -74,8 +75,7 @@ class HelloControllerTest {
             username.setText("   ");
             password.setText("password");
             login.fire();
-            assertError();
-            Assertions.assertTrue(error.getText().contains("usu"));
+            assertFieldError("#userFieldError", "Preencha o usuário.");
             Assertions.assertEquals(0, auth.calls);
             Assertions.assertEquals(0, store.saves);
             Assertions.assertEquals(0, store.clears);
@@ -89,8 +89,7 @@ class HelloControllerTest {
             username.setText("ana");
             password.setText("   ");
             login.fire();
-            assertError();
-            Assertions.assertTrue(error.getText().contains("senha"));
+            assertFieldError("#passwordFieldError", "Preencha a senha.");
             Assertions.assertEquals(0, auth.calls);
             return null;
         });
@@ -304,6 +303,17 @@ class HelloControllerTest {
             login.fire();
             return null;
         });
+    }
+
+    private void assertFieldError(String selector, String message) {
+        Label fieldError = (Label) root.lookup(selector);
+        Assertions.assertNotNull(fieldError);
+        Assertions.assertTrue(fieldError.isVisible());
+        Assertions.assertTrue(fieldError.isManaged());
+        Assertions.assertEquals(message, fieldError.getText());
+        Assertions.assertFalse(error.isVisible());
+        Assertions.assertEquals(0, controller.homeOpens);
+        Assertions.assertNull(UserSession.current());
     }
 
     private void assertError() {

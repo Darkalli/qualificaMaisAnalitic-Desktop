@@ -1,5 +1,6 @@
 package com.qualificamaisanaliticinterface;
 
+import com.qualificamaisanaliticinterface.utils.FormValidation;
 import com.qualificamaisanaliticinterface.features.login.AuthService;
 import com.qualificamaisanaliticinterface.navigation.Navigator;
 import com.qualificamaisanaliticinterface.session.UserSession;
@@ -20,6 +21,7 @@ import java.io.IOException;
 import java.util.concurrent.CompletionException;
 
 public class HelloController {
+    private final FormValidation validation = new FormValidation();
 
     private final AuthService authService;
     private final SessionService sessionService;
@@ -68,11 +70,11 @@ public class HelloController {
         String username = userField.getText().strip();
         String password = passwordField.getText();
 
-        if (username.isBlank()) {
-            showError("Preencha o usuário.");
-            return;
-        } else if (password.isBlank()){
-            showError("Preencha a senha.");
+        validation.clear();
+        validation.check(userField, !username.isBlank(), "Preencha o usuário.");
+        validation.check(passwordField, !password.isBlank(), "Preencha a senha.");
+        if (validation.hasErrors()) {
+            growWindowToFitContent();
             return;
         }
 

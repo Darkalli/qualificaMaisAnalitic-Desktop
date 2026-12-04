@@ -1,11 +1,12 @@
 package com.qualificamaisanaliticinterface.features.classes;
 
+import com.qualificamaisanaliticinterface.api.ApiException;
+import com.qualificamaisanaliticinterface.utils.FormValidation;
 import com.qualificamaisanaliticinterface.features.classes.dto.ClassDto;
 import com.qualificamaisanaliticinterface.features.courses.CourseService;
 import com.qualificamaisanaliticinterface.features.courses.dto.CourseDto;
 import com.qualificamaisanaliticinterface.features.enuns.Period;
 import com.qualificamaisanaliticinterface.features.registers.RegisterService;
-import com.qualificamaisanaliticinterface.utils.TextUtils;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -17,12 +18,12 @@ import org.controlsfx.control.SearchableComboBox;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.Objects;
 import java.util.concurrent.CompletionException;
 
 public class ClassUpdateController {
+    private final FormValidation validation = new FormValidation();
 
     private final CourseService courseService;
     private final ClassService classService;
@@ -63,7 +64,7 @@ public class ClassUpdateController {
     @FXML
     private void initialize() {
         add.setDisable(true);
-        TextUtils.configureDatePicker(dateField);
+        FormValidation.configureDatePicker(dateField);
         configureTime(startField);
         configureTime(finishField);
         courseField.setOnShown(event -> {
@@ -117,6 +118,12 @@ public class ClassUpdateController {
         while (cause instanceof CompletionException && cause.getCause() != null) {
             cause = cause.getCause();
         }
+        if (cause instanceof ApiException apiError && apiError.getStatusCode() == 409
+                && "O curso já possui uma aula registrada para este dia.".equals(apiError.getMessage())) {
+            validation.check(dateField, false, apiError.getMessage(), courseField);
+            validation.resize(formDialogPane);
+            return;
+        }
         info.setText(cause.getMessage() == null ? "Não foi possível atualizar a aula." : cause.getMessage());
         if (info.getScene() != null && info.getScene().getWindow() instanceof Stage stage) {
             stage.sizeToScene();
@@ -137,30 +144,21 @@ public class ClassUpdateController {
     @FXML
     private void onClickChangeClass() {
         if (courseClass == null || courseClass.id() == null || loading || saving) return;
+        info.setText("");
+        validation.clear();
         CourseDto course = courseField.getValue();
-        if (course == null || course.id() == null) {
-            showError(new IllegalArgumentException("Selecione um curso."));
-            return;
+        validation.check(courseField, course != null && course.id() != null, "Selecione um curso.");
+        LocalDate day = validation.date(dateField, "Informe o dia da aula.");
+        LocalTime start = validation.time(startField);
+        LocalTime finish = validation.time(finishField);
+        if (start != null && finish != null) {
+            start = preserveSeconds(start, courseClass.start());
+            finish = preserveSeconds(finish, courseClass.finish());
+            validation.check(finishField, start.isBefore(finish),
+                    "O início da aula deve ser anterior ao final.", startField);
         }
-        LocalDate day;
-        try {
-            day = dateField.getConverter().fromString(dateField.getEditor().getText());
-            if (day == null) throw new IllegalArgumentException();
-        } catch (RuntimeException invalidDate) {
-            showError(new IllegalArgumentException("Informe uma data válida."));
-            return;
-        }
-        LocalTime start;
-        LocalTime finish;
-        try {
-            start = readTime(startField, courseClass.start());
-            finish = readTime(finishField, courseClass.finish());
-        } catch (DateTimeParseException invalidTime) {
-            showError(new IllegalArgumentException("Informe horários válidos no formato HH:mm."));
-            return;
-        }
-        if (!start.isBefore(finish)) {
-            showError(new IllegalArgumentException("O início da aula deve ser anterior ao final."));
+        if (validation.hasErrors()) {
+            validation.resize(formDialogPane);
             return;
         }
         Period session =
@@ -169,7 +167,6 @@ public class ClassUpdateController {
                 : Period.NIGHT;
         saving = true;
         updateSaveState();
-        info.setText("");
         formDialogPane.getContent().setDisable(true);
         classService.updateClass(courseClass.id(), day.toString(), session,
                 start.toString(), finish.toString(), null, course.id())
@@ -186,10 +183,9 @@ public class ClassUpdateController {
                 }));
     }
 
-    private LocalTime readTime(TextField field, String original) {
-        LocalTime parsed = LocalTime.parse(field.getText(), TIME);
+    private LocalTime preserveSeconds(LocalTime parsed, String original) {
         LocalTime previous = LocalTime.parse(original);
-        return field.getText().equals(previous.format(TIME)) ? previous : parsed;
+        return parsed.format(TIME).equals(previous.format(TIME)) ? previous : parsed;
     }
 
     @FXML

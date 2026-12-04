@@ -1,19 +1,21 @@
 package com.qualificamaisanaliticinterface.features.users;
 
+import com.qualificamaisanaliticinterface.api.ApiException;
+import com.qualificamaisanaliticinterface.utils.FormValidation;
 import com.qualificamaisanaliticinterface.features.enuns.UserRole;
 import javafx.application.Platform;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
-import java.util.Objects;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CompletionException;
 
 
 public class UserFormController {
+    private final FormValidation validation = new FormValidation();
 
     private final UserService userService;
     private boolean passwordVisibility;
@@ -52,44 +54,34 @@ public class UserFormController {
     private double dragOffsetY;
 
     @FXML
-    private void initialize(){
+    private void initialize() {
         roleSelection.getItems().setAll(UserRole.values());
+        visiblePasswordField.textProperty().bindBidirectional(passwordField.textProperty());
+        visibleConfirmPasswordField.textProperty().bindBidirectional(confirmPasswordField.textProperty());
     }
+
     @FXML
     private void onClickAddUser() {
         info.setText("");
+        validation.clear();
+        String username = userField.getText().strip();
+        validation.check(userField, username.matches("[a-zA-Z0-9._-]{3,64}"),
+                "Use de 3 a 64 caracteres: letras, números, ponto, hífen ou sublinhado.");
+        validation.check(roleSelection, roleSelection.getValue() != null, "Selecione uma função.");
+        String password = passwordField.getText();
+        String confirmation = confirmPasswordField.getText();
+        validation.check(passwordField, !password.isBlank() && password.length() >= 8,
+                "Informe uma senha com pelo menos 8 caracteres.");
+        validation.check(passwordField, password.getBytes(StandardCharsets.UTF_8).length <= 72,
+                "A senha deve ter no máximo 72 bytes em UTF-8.");
+        validation.check(confirmPasswordField, !confirmation.isEmpty() && password.equals(confirmation),
+                confirmation.isEmpty() ? "Confirme a senha." : "As duas senhas devem ser iguais.", passwordField);
+        if (validation.hasErrors()) {
+            validation.resize(formDialogPane);
+            return;
+        }
         formDialogPane.getContent().setDisable(true);
-        String finalPassword = "";
-
-        if (userField.getText() == null || passwordField.getText() == null
-                || confirmPasswordField.getText() == null
-                || roleSelection.getValue() == null){
-            showError(new IllegalArgumentException("Nenhum campo pode estar vazio."));
-            formDialogPane.getContent().setDisable(false);
-            return;
-        }
-
-        if (userField.getText().length() < 3){
-            showError(new IllegalArgumentException("O usuário deve ter no mínimo 3 caracteres."));
-            formDialogPane.getContent().setDisable(false);
-            return;
-        }
-
-        onTogglePassword();
-        if (Objects.equals(passwordField.getText(), confirmPasswordField.getText())){
-            finalPassword = passwordField.getText();
-        } else {
-            showError(new IllegalArgumentException("As duas senhas devem ser iguais."));
-            formDialogPane.getContent().setDisable(false);
-            return;
-        }
-        if (passwordField.getText().length() < 8){
-            showError(new IllegalArgumentException("A senha deve ter no mínimo 8 caracteres."));
-            formDialogPane.getContent().setDisable(false);
-            return;
-        }
-
-        userService.addUser(userField.getText(), finalPassword, roleSelection.getValue())
+        userService.addUser(username, password, roleSelection.getValue())
                 .whenComplete((response, failure) -> Platform.runLater(() -> {
                     formDialogPane.getContent().setDisable(false);
                     if (failure != null) {
@@ -104,9 +96,7 @@ public class UserFormController {
     }
 
     public void onTogglePassword() {
-        if(passwordVisibility){
-            passwordField.setText(visiblePasswordField.getText());
-            confirmPasswordField.setText(visibleConfirmPasswordField.getText());
+        if (passwordVisibility) {
             visiblePasswordField.setVisible(false);
             visiblePasswordField.setManaged(false);
             visibleConfirmPasswordField.setVisible(false);
@@ -117,8 +107,6 @@ public class UserFormController {
             confirmPasswordField.setManaged(true);
             passwordVisibility = false;
         } else {
-            visiblePasswordField.setText(passwordField.getText());
-            visibleConfirmPasswordField.setText(confirmPasswordField.getText());
             passwordField.setVisible(false);
             passwordField.setManaged(false);
             confirmPasswordField.setVisible(false);
@@ -139,6 +127,11 @@ public class UserFormController {
         Throwable cause = failure;
         while (cause instanceof CompletionException && cause.getCause() != null) {
             cause = cause.getCause();
+        }
+        if (cause instanceof ApiException apiError && apiError.isDuplicateRecord()) {
+            validation.check(userField, false, "Este nome de usuário já está em uso.");
+            validation.resize(formDialogPane);
+            return;
         }
         info.setText(cause.getMessage() == null ? "Não foi possível criar o usuário." : cause.getMessage());
         if (info.getScene() != null && info.getScene().getWindow() instanceof Stage stage) {

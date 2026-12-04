@@ -1,5 +1,6 @@
 package com.qualificamaisanaliticinterface.features.people;
 
+import javafx.scene.control.Label;
 import com.qualificamaisanaliticinterface.features.enuns.Disabilities;
 import com.qualificamaisanaliticinterface.features.enuns.Education;
 import com.qualificamaisanaliticinterface.features.enuns.Gender;
@@ -152,7 +153,7 @@ class PersonControllersTest {
             controller.setPerson(person());
             controller.numberField.setText("12A");
             controller.save.fire();
-            assertEquals("Informe um número de endereço inteiro válido.", controller.info.getText());
+            assertEquals("Informe um número de endereço inteiro válido.", ((Label) controller.formDialogPane.lookup("#numberFieldError")).getText());
             assertFalse(controller.formDialogPane.getContent().isDisable());
             return null;
         });

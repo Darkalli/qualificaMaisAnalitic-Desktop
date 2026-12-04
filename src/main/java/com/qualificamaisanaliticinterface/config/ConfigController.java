@@ -1,5 +1,6 @@
 package com.qualificamaisanaliticinterface.config;
 
+import com.qualificamaisanaliticinterface.utils.FormValidation;
 import com.google.gson.Gson;
 import com.qualificamaisanaliticinterface.api.ApiClient;
 import com.qualificamaisanaliticinterface.api.ApiException;
@@ -22,6 +23,8 @@ import java.net.URI;
 import java.util.concurrent.CompletionException;
 
 public class ConfigController {
+    private final FormValidation validation = new FormValidation();
+    private final FormValidation sheetsValidation = new FormValidation();
     private static final String SHEETS_SETTINGS_PATH = "/api/sheets/settings";
 
     @FXML
@@ -99,10 +102,14 @@ public class ConfigController {
 
     @FXML
     private void onSaveSheetsClick() {
+        sheetsValidation.clear();
         String spreadsheetId = spreadsheetIdField.getText().strip();
         boolean enabled = sheetsEnabled.isSelected();
         if ((enabled || !spreadsheetId.isEmpty()) && !spreadsheetId.matches("[A-Za-z0-9_-]{1,255}")) {
-            showSheetsFeedback("Informe um ID de planilha válido.", true);
+            sheetsStatus.setVisible(false);
+            sheetsStatus.setManaged(false);
+            sheetsValidation.check(spreadsheetIdField, false, "Informe um ID de planilha válido.", sheetsEnabled);
+            sheetsValidation.resize(configPane);
             return;
         }
 
@@ -214,13 +221,17 @@ public class ConfigController {
             return;
         }
 
-        AppConfig.ConnectionAddresses changes;
-        try {
-            changes = AppConfig.resolveConnectionChanges(apiInput, supersetInput);
-        } catch (IllegalArgumentException exception) {
-            showFeedback(exception.getMessage(), true, stage);
+        configError.setVisible(false);
+        configError.setManaged(false);
+        validation.clear();
+        var current = AppConfig.configuredAddresses();
+        String api = connectionInput(apiUrlField, current.api(), "da API", true);
+        String superset = connectionInput(supersetUrlField, current.superset(), "do Superset", false);
+        if (validation.hasErrors()) {
+            validation.resize(configPane);
             return;
         }
+        var changes = new AppConfig.ConnectionAddresses(api, superset);
 
         setChecking(true);
         showFeedback("Testando conexão…", false, stage);
@@ -234,7 +245,13 @@ public class ConfigController {
                 return;
             }
             if (!errors.isEmpty()) {
-                showFeedback(String.join("\n", errors), true, stage);
+                configError.setVisible(false);
+                configError.setManaged(false);
+                for (String error : errors) {
+                    TextField field = error.startsWith("API:") ? apiUrlField : supersetUrlField;
+                    validation.check(field, false, error);
+                }
+                validation.resize(configPane);
                 return;
             }
             try {
@@ -244,6 +261,15 @@ public class ConfigController {
                 showFeedback("Não foi possível salvar os endereços. Tente novamente.", true, stage);
             }
         }));
+    }
+
+    private String connectionInput(TextField field, String current, String label, boolean api) {
+        try {
+            return AppConfig.normalizeInput(field.getText(), current, label, api);
+        } catch (IllegalArgumentException invalidUrl) {
+            validation.check(field, false, invalidUrl.getMessage());
+            return "";
+        }
     }
 
     private void setChecking(boolean checking) {

@@ -95,8 +95,6 @@
                             </graphic>
                         </Button>
                     </GridPane>
-                    <Label fx:id="reportPeriodError" styleClass="register-message" wrapText="true"
-                           maxWidth="Infinity" visible="false" managed="false"/>
                 </VBox>
             </VBox>
             <HBox alignment="CENTER" spacing="12">

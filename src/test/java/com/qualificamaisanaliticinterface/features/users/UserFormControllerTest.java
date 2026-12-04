@@ -1,5 +1,6 @@
 package com.qualificamaisanaliticinterface.features.users;
 
+import javafx.scene.control.Label;
 import com.qualificamaisanaliticinterface.features.enuns.UserRole;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
@@ -95,7 +96,7 @@ public class UserFormControllerTest {
             controller.confirmPasswordField.setText("senhaTeste");
             controller.roleSelection.setValue(UserRole.AGENT);
             controller.add.fire();
-            Assertions.assertEquals("O usuário deve ter no mínimo 3 caracteres.",controller.info.getText());
+            Assertions.assertEquals("Use de 3 a 64 caracteres: letras, números, ponto, hífen ou sublinhado.", ((Label) controller.formDialogPane.lookup("#userFieldError")).getText());
             Assertions.assertFalse(controller.formDialogPane.getContent().isDisable());
             return null;
         });
@@ -124,7 +125,7 @@ public class UserFormControllerTest {
             controller.confirmPasswordField.setText("1234567");
             controller.roleSelection.setValue(UserRole.AGENT);
             controller.add.fire();
-            Assertions.assertEquals("A senha deve ter no mínimo 8 caracteres.",controller.info.getText());
+            Assertions.assertEquals("Informe uma senha com pelo menos 8 caracteres.", ((Label) controller.formDialogPane.lookup("#passwordFieldError")).getText());
             Assertions.assertFalse(controller.formDialogPane.getContent().isDisable());
             return null;
         });
@@ -145,7 +146,7 @@ public class UserFormControllerTest {
             controller.confirmPasswordField.setText("senhaTeste2");
             controller.roleSelection.setValue(UserRole.AGENT);
             controller.add.fire();
-            Assertions.assertEquals("As duas senhas devem ser iguais.",controller.info.getText());
+            Assertions.assertEquals("As duas senhas devem ser iguais.", ((Label) controller.formDialogPane.lookup("#confirmPasswordFieldError")).getText());
             Assertions.assertFalse(controller.formDialogPane.getContent().isDisable());
             return null;
         });
@@ -162,7 +163,7 @@ public class UserFormControllerTest {
             loader.load();
             UserFormController controller = loader.getController();
             controller.add.fire();
-            Assertions.assertEquals("Nenhum campo pode estar vazio.",controller.info.getText());
+            Assertions.assertEquals("Selecione uma função.", ((Label) controller.formDialogPane.lookup("#roleSelectionError")).getText());
             Assertions.assertFalse(controller.formDialogPane.getContent().isDisable());
             return null;
         });
@@ -183,7 +184,7 @@ public class UserFormControllerTest {
             controller.confirmPasswordField.setText("senhaTeste2");
             controller.roleSelection.setValue(UserRole.AGENT);
             controller.add.fire();
-            Assertions.assertEquals("O usuário deve ter no mínimo 3 caracteres.",controller.info.getText());
+            Assertions.assertEquals("Use de 3 a 64 caracteres: letras, números, ponto, hífen ou sublinhado.", ((Label) controller.formDialogPane.lookup("#userFieldError")).getText());
             Assertions.assertFalse(controller.formDialogPane.getContent().isDisable());
             return null;
         });
@@ -203,7 +204,7 @@ public class UserFormControllerTest {
             controller.confirmPasswordField.setText("senhaTeste2");
             controller.roleSelection.setValue(UserRole.AGENT);
             controller.add.fire();
-            Assertions.assertEquals("As duas senhas devem ser iguais.",controller.info.getText());
+            Assertions.assertEquals("Informe uma senha com pelo menos 8 caracteres.", ((Label) controller.formDialogPane.lookup("#passwordFieldError")).getText());
             Assertions.assertFalse(controller.formDialogPane.getContent().isDisable());
             return null;
         });
@@ -239,7 +240,7 @@ public class UserFormControllerTest {
             controller.passwordField.setText("senhaTeste1");
             controller.roleSelection.setValue(UserRole.AGENT);
             controller.add.fire();
-            Assertions.assertEquals("As duas senhas devem ser iguais.",controller.info.getText());
+            Assertions.assertEquals("Confirme a senha.", ((Label) controller.formDialogPane.lookup("#confirmPasswordFieldError")).getText());
             Assertions.assertFalse(controller.formDialogPane.getContent().isDisable());
             return null;
         });
@@ -344,14 +345,14 @@ public class UserFormControllerTest {
             controller.confirmPasswordField.setText("senhaTeste2");
             controller.roleSelection.setValue(UserRole.AGENT);
             controller.add.fire();
-            Assertions.assertEquals("O usuário deve ter no mínimo 3 caracteres.",controller.info.getText());
+            Assertions.assertEquals("Use de 3 a 64 caracteres: letras, números, ponto, hífen ou sublinhado.", ((Label) controller.formDialogPane.lookup("#userFieldError")).getText());
             Assertions.assertFalse(controller.formDialogPane.getContent().isDisable());
             controller.userField.setText("teste");
             controller.passwordField.setText("senha");
             controller.confirmPasswordField.setText("senha");
             controller.roleSelection.setValue(UserRole.AGENT);
             controller.add.fire();
-            Assertions.assertEquals("A senha deve ter no mínimo 8 caracteres.",controller.info.getText());
+            Assertions.assertEquals("Informe uma senha com pelo menos 8 caracteres.", ((Label) controller.formDialogPane.lookup("#passwordFieldError")).getText());
             Assertions.assertFalse(controller.formDialogPane.getContent().isDisable());
             return null;
         });
@@ -371,7 +372,7 @@ public class UserFormControllerTest {
             controller.passwordField.setText("12345678");
             controller.confirmPasswordField.setText("12345678");
             controller.add.fire();
-            Assertions.assertEquals("Nenhum campo pode estar vazio.",controller.info.getText());
+            Assertions.assertEquals("Selecione uma função.", ((Label) controller.formDialogPane.lookup("#roleSelectionError")).getText());
             Assertions.assertFalse(controller.formDialogPane.getContent().isDisable());
             return null;
         });

@@ -1,5 +1,6 @@
 package com.qualificamaisanaliticinterface.features.registers;
 
+import com.qualificamaisanaliticinterface.utils.FormValidation;
 import com.qualificamaisanaliticinterface.features.people.PersonInfoController;
 import com.qualificamaisanaliticinterface.features.registers.dto.RegisterDto;
 import com.qualificamaisanaliticinterface.navigation.Navigator;
@@ -15,6 +16,7 @@ import java.io.IOException;
 import java.time.LocalDate;
 
 public class RegisterInfoController {
+    private final FormValidation validation = new FormValidation();
 
     private final RegisterService registerService = new RegisterService();
 
@@ -43,6 +45,12 @@ public class RegisterInfoController {
     private RegisterDto register;
     private double dragOffsetX;
     private double dragOffsetY;
+
+    @FXML
+    private void initialize() {
+        FormValidation.configureDatePicker(startField);
+        FormValidation.configureDatePicker(finishField);
+    }
 
     public void setRegister(RegisterDto register) {
         this.register = register;
@@ -99,8 +107,16 @@ public class RegisterInfoController {
                 .getScene()
                 .getWindow();
 
-        LocalDate start = startField.getValue();
-        LocalDate finish = finishField.getValue();
+        validation.clear();
+        boolean hasPeriod = !startField.getEditor().getText().isBlank() || !finishField.getEditor().getText().isBlank();
+        LocalDate start = validation.date(startField, hasPeriod ? "Informe a data inicial." : null);
+        LocalDate finish = validation.date(finishField, hasPeriod ? "Informe a data final." : null);
+        validation.check(finishField, start == null || finish == null || !finish.isBefore(start),
+                "A data final deve ser igual ou posterior à inicial.", startField);
+        if (validation.hasErrors()) {
+            validation.resize(infoDialogPane);
+            return;
+        }
 
         String endpoint = "/api/reports/registrations/" + register.id() + "/declaration";
         String filename = "Declaração-de-participação-" + register.person().fullName();

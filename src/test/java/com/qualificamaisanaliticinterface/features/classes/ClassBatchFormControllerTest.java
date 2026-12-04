@@ -54,7 +54,7 @@ class ClassBatchFormControllerTest {
                 controller.startField.setText("20:00");
                 controller.finishField.setText("22:30");
                 Assertions.assertDoesNotThrow(controller.add::fire);
-                Assertions.assertEquals("A data de começo deve ser anterior a de final.", controller.info.getText());
+                Assertions.assertEquals("A data final deve ser posterior à data inicial.", ((Label) controller.formDialogPane.lookup("#finishDateFieldError")).getText());
                 Assertions.assertTrue(stage.isShowing());
                 Assertions.assertEquals(0, requests.get());
                 return null;
@@ -94,7 +94,7 @@ class ClassBatchFormControllerTest {
                 controller.startField.setText("25:00");
                 controller.finishField.setText("22:30");
                 Assertions.assertDoesNotThrow(controller.add::fire);
-                Assertions.assertEquals("Informe uma hora válida.", controller.info.getText());
+                Assertions.assertEquals("Informe um horário válido no formato HH:mm.", ((Label) controller.formDialogPane.lookup("#startFieldError")).getText());
                 Assertions.assertTrue(stage.isShowing());
                 Assertions.assertEquals(0, requests.get());
                 return null;
@@ -229,7 +229,7 @@ class ClassBatchFormControllerTest {
                 Assertions.assertFalse(controller.add.isDisabled());
                 controller.add.fire();
 
-                Assertions.assertEquals("Informe o curso", controller.info.getText());
+                Assertions.assertEquals("Selecione um curso.", ((Label) controller.formDialogPane.lookup("#courseFieldError")).getText());
                 return null;
             });
             fx(() -> {
@@ -246,7 +246,7 @@ class ClassBatchFormControllerTest {
                 Assertions.assertFalse(controller.add.isDisabled());
                 controller.add.fire();
 
-                Assertions.assertEquals("Selecione pelo menos um dia da semana.", controller.info.getText());
+                Assertions.assertEquals("Selecione pelo menos um dia da semana.", ((Label) controller.formDialogPane.lookup("#weekdayInputError")).getText());
                 return null;
             });
         } finally {

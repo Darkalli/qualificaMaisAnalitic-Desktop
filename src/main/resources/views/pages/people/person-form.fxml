@@ -13,7 +13,7 @@
 <DialogPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.qualificamaisanaliticinterface.features.people.PersonFormController"
-            prefHeight="400.0" prefWidth="600.0" styleClass="dialog-pane"
+            prefWidth="600.0" styleClass="dialog-pane"
             fx:id="formDialogPane"
             onMousePressed="#onDragPressed"
             onMouseDragged="#onDragMoved">
@@ -27,22 +27,28 @@
                     </graphic>
                 </Label>
                 <HBox styleClass="box" spacing="4">
-                    <TextField fx:id="nameField"
-                               promptText="Nome"
-                               styleClass="search-field"
-                               HBox.hgrow="ALWAYS"/>
+                    <VBox spacing="4" minWidth="0" HBox.hgrow="ALWAYS">
+                        <TextField fx:id="nameField"
+                                   promptText="Nome"
+                                   styleClass="search-field"
+                                   maxWidth="Infinity"/>
+                    </VBox>
                     <TextField fx:id="socialNameField"
                                promptText="Nome social"
                                styleClass="search-field"
                                HBox.hgrow="ALWAYS"/>
-                    <TextField fx:id="cpfField"
-                               promptText="Cpf"
-                               styleClass="search-field"
-                               HBox.hgrow="ALWAYS"/>
-                    <TextField fx:id="emailField"
-                               promptText="Email"
-                               styleClass="search-field"
-                               HBox.hgrow="ALWAYS"/>
+                    <VBox spacing="4" minWidth="0" HBox.hgrow="ALWAYS">
+                        <TextField fx:id="cpfField"
+                                   promptText="Cpf"
+                                   styleClass="search-field"
+                                   maxWidth="Infinity"/>
+                    </VBox>
+                    <VBox spacing="4" minWidth="0" HBox.hgrow="ALWAYS">
+                        <TextField fx:id="emailField"
+                                   promptText="Email"
+                                   styleClass="search-field"
+                                   maxWidth="Infinity"/>
+                    </VBox>
                 </HBox>
             </VBox>
             <VBox>
@@ -52,18 +58,24 @@
                     </graphic>
                 </Label>
                 <HBox styleClass="box" spacing="4">
-                    <TextField fx:id="numberField"
-                               promptText="Numero"
-                               styleClass="search-field"
-                               HBox.hgrow="ALWAYS"/>
-                    <TextField fx:id="streetField"
-                               promptText="Rua"
-                               styleClass="search-field"
-                               HBox.hgrow="ALWAYS"/>
-                    <TextField fx:id="neighborhoodField"
-                               promptText="Bairro"
-                               styleClass="search-field"
-                               HBox.hgrow="ALWAYS"/>
+                    <VBox spacing="4" minWidth="0" HBox.hgrow="ALWAYS">
+                        <TextField fx:id="numberField"
+                                   promptText="Numero"
+                                   styleClass="search-field"
+                                   maxWidth="Infinity"/>
+                    </VBox>
+                    <VBox spacing="4" minWidth="0" HBox.hgrow="ALWAYS">
+                        <TextField fx:id="streetField"
+                                   promptText="Rua"
+                                   styleClass="search-field"
+                                   maxWidth="Infinity"/>
+                    </VBox>
+                    <VBox spacing="4" minWidth="0" HBox.hgrow="ALWAYS">
+                        <TextField fx:id="neighborhoodField"
+                                   promptText="Bairro"
+                                   styleClass="search-field"
+                                   maxWidth="Infinity"/>
+                    </VBox>
                 </HBox>
             </VBox>
             <VBox>
@@ -72,21 +84,25 @@
                         <FontIcon iconLiteral="fas-phone"/>
                     </graphic>
                 </Label>
-                <HBox styleClass="box" alignment="CENTER" spacing="12">
-                    <TextField fx:id="personalNumberField"
-                               promptText="Número pessoal"
-                               styleClass="search-field"
-                               HBox.hgrow="ALWAYS"/>
+                <HBox styleClass="box" alignment="TOP_CENTER" spacing="12">
+                    <VBox spacing="4" minWidth="0" HBox.hgrow="ALWAYS">
+                        <TextField fx:id="personalNumberField"
+                                   promptText="Número pessoal"
+                                   styleClass="search-field"
+                                   maxWidth="Infinity"/>
+                    </VBox>
                     <VBox alignment="CENTER" spacing="8">
                         <Label text="Tem WhatsApp?"/>
                         <CheckBox styleClass="checkBox"
                                   fx:id="hasWhatsAppCheckBox"
                                   selected="true"/>
                     </VBox>
-                    <TextField fx:id="familyNumberField"
-                               promptText="Número de familiar"
-                               styleClass="search-field"
-                               HBox.hgrow="ALWAYS"/>
+                    <VBox spacing="4" minWidth="0" HBox.hgrow="ALWAYS">
+                        <TextField fx:id="familyNumberField"
+                                   promptText="Número de familiar"
+                                   styleClass="search-field"
+                                   maxWidth="Infinity"/>
+                    </VBox>
                 </HBox>
             </VBox>
             <VBox>
@@ -146,7 +162,7 @@
                     </graphic>
                 </Button>
             </HBox>
-            <Label fx:id="info"/>
+            <Label fx:id="info" styleClass="register-message" wrapText="true" minHeight="-Infinity"/>
         </VBox>
     </content>
 </DialogPane>

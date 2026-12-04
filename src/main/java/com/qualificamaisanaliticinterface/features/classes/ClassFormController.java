@@ -1,11 +1,12 @@
 package com.qualificamaisanaliticinterface.features.classes;
 
+import com.qualificamaisanaliticinterface.api.ApiException;
+import com.qualificamaisanaliticinterface.utils.FormValidation;
 import com.qualificamaisanaliticinterface.features.courses.dto.CourseDto;
 import com.qualificamaisanaliticinterface.features.enuns.Period;
 import com.qualificamaisanaliticinterface.features.enuns.StatusClass;
 import com.qualificamaisanaliticinterface.features.registers.RegisterService;
 import com.qualificamaisanaliticinterface.navigation.Navigator;
-import com.qualificamaisanaliticinterface.utils.TextUtils;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -19,12 +20,10 @@ import org.controlsfx.control.SearchableComboBox;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
 import java.util.concurrent.CompletionException;
 
 public class ClassFormController {
+    private final FormValidation validation = new FormValidation();
 
     private final RegisterService registerService;
     private final ClassService classService;
@@ -62,7 +61,7 @@ public class ClassFormController {
 
     @FXML
     private void initialize() {
-        TextUtils.configureDatePicker(dateField);
+        FormValidation.configureDatePicker(dateField);
         dateField.setValue(LocalDate.now());
 
         startField.setTextFormatter(new TextFormatter<String>(change -> {
@@ -119,57 +118,35 @@ public class ClassFormController {
 
     @FXML
     private void onClickAddClass() {
-        LocalDate date;
+        info.setText("");
+        validation.clear();
         CourseDto course = courseField.getValue();
-        try {
-            date = dateField.getConverter().fromString(dateField.getEditor().getText());
-            if (date == null) {
-                throw new IllegalArgumentException("Informe o dia.");
-            }
-        } catch (RuntimeException invalidDate) {
-            showError(new IllegalArgumentException("Informe uma data válida."));
+        validation.check(courseField, course != null && course.id() != null, "Selecione um curso.");
+        LocalDate date = validation.date(dateField, "Informe o dia da aula.");
+        LocalTime start = validation.time(startField);
+        LocalTime finish = validation.time(finishField);
+        validation.check(finishField, start == null || finish == null || start.isBefore(finish),
+                "O início da aula deve ser anterior ao final.", startField);
+        if (validation.hasErrors()) {
+            validation.resize(formDialogPane);
             return;
         }
+        Period period = start.isBefore(LocalTime.NOON) ? Period.MORNING
+                : start.isBefore(LocalTime.of(18, 0)) ? Period.AFTERNOON : Period.NIGHT;
 
-        if(course == null){
-            showError(new IllegalArgumentException("Informe um curso."));
-            return;
-        }
-
-        DateTimeFormatter formatter = DateTimeFormatter
-                .ofPattern("HH:mm")
-                .withResolverStyle(ResolverStyle.STRICT);
-        try {
-            LocalTime start = LocalTime.parse(startField.getText(), formatter);
-            LocalTime finish = LocalTime.parse(finishField.getText(), formatter);
-            Period period;
-            LocalTime morning = LocalTime.of(12, 0),
-                    afternoon = LocalTime.of(18, 0);
-            if (start.isBefore(morning)) {
-                period = Period.MORNING;
-            } else if (start.isBefore(afternoon)) {
-                period = Period.AFTERNOON;
-            } else {
-                period = Period.NIGHT;
-            }
-
-            info.setText("");
-            formDialogPane.getContent().setDisable(true);
-            classService.addClass(date.toString(), period, start.toString(), finish.toString(), StatusClass.ACTIVE, course.id())
-                    .whenComplete((response, failure) -> Platform.runLater(() -> {
-                        formDialogPane.getContent().setDisable(false);
-                        if (failure != null) {
-                            showError(failure);
-                            return;
-                        }
-                        close.getScene().getWindow().hide();
-                        if (onAdded != null) {
-                            onAdded.run();
-                        }
-                    }));
-        } catch (DateTimeParseException e) {
-            showError(new IllegalArgumentException("Informe uma hora válida."));
-        }
+        formDialogPane.getContent().setDisable(true);
+        classService.addClass(date.toString(), period, start.toString(), finish.toString(),
+                StatusClass.ACTIVE, course.id()).whenComplete((response, failure) -> Platform.runLater(() -> {
+                    formDialogPane.getContent().setDisable(false);
+                    if (failure != null) {
+                        showError(failure);
+                        return;
+                    }
+                    close.getScene().getWindow().hide();
+                    if (onAdded != null) {
+                        onAdded.run();
+                    }
+                }));
     }
 
     @FXML
@@ -196,6 +173,12 @@ public class ClassFormController {
         Throwable cause = failure;
         while (cause instanceof CompletionException && cause.getCause() != null) {
             cause = cause.getCause();
+        }
+        if (cause instanceof ApiException apiError && apiError.getStatusCode() == 409
+                && "O curso já possui uma aula registrada para este dia.".equals(apiError.getMessage())) {
+            validation.check(dateField, false, apiError.getMessage(), courseField);
+            validation.resize(formDialogPane);
+            return;
         }
         info.setText(cause.getMessage() == null ? "Não foi possível criar a inscrição." : cause.getMessage());
         if (info.getScene() != null && info.getScene().getWindow() instanceof Stage stage) {

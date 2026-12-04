@@ -1,5 +1,7 @@
 package com.qualificamaisanaliticinterface.features.people;
 
+import com.qualificamaisanaliticinterface.api.ApiException;
+import com.qualificamaisanaliticinterface.utils.FormValidation;
 import com.google.gson.Gson;
 import com.qualificamaisanaliticinterface.api.ApiClient;
 import com.qualificamaisanaliticinterface.features.enuns.Disabilities;
@@ -21,6 +23,7 @@ import java.util.Set;
 import java.util.concurrent.CompletionException;
 
 public class PersonFormController {
+    private final FormValidation validation = new FormValidation();
 
     @FXML
     public TextField nameField;
@@ -90,15 +93,42 @@ public class PersonFormController {
 
     @FXML
     private void onClickAddPerson(){
+        info.setText("");
+        validation.clear();
+        validation.check(nameField, !nameField.getText().isBlank(), "Informe o nome completo.");
+        validation.check(cpfField, cpfField.getText().strip().matches("[0-9]{11}|[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}-[0-9]{2}"),
+                "Informe um CPF com 11 dígitos.");
+        validation.check(genderField, genderField.getValue() != null, "Selecione o gênero.");
+        validation.check(educationField, educationField.getValue() != null, "Selecione a escolaridade.");
+        validation.check(workstateField, workstateField.getValue() != null, "Selecione a situação de trabalho.");
+        Integer number = validation.integer(numberField, 0, "Informe um número de endereço inteiro válido.");
+        validation.check(streetField, !streetField.getText().isBlank(), "Informe a rua.");
+        validation.check(neighborhoodField, !neighborhoodField.getText().isBlank(), "Informe o bairro.");
+        String email = emailField.getText().strip();
+        validation.check(emailField, PersonInput.isEmail(email),
+                "Informe um e-mail válido.");
+        validation.check(personalNumberField, PersonInput.isPhone(personalNumberField.getText()),
+                "Informe o telefone pessoal com DDD.");
+        String familyPhone = familyNumberField.getText();
+        validation.check(familyNumberField, familyPhone.isBlank() || PersonInput.isPhone(familyPhone),
+                "Informe um telefone válido com DDD.");
+        Set<Disabilities> disabilities = Set.copyOf(disabilitiesField.getCheckModel().getCheckedItems());
+        validation.check(disabilitiesField, PersonInput.isDisabilitySelectionValid(disabilities),
+                "Selecione “Nenhuma” ou “Sem declaração” separadamente.");
+        if (validation.hasErrors()) {
+            validation.resize(formDialogPane);
+            return;
+        }
+
         addPerson(new PersonDto(nameField.getText(), socialNameField.getText(), cpfField.getText(),
-                emailField.getText(), personalNumberField.getText(), hasWhatsAppCheckBox.isSelected(),
-                familyNumberField.getText(), new PersonDto.AddressDto(Integer.parseInt(numberField.getText()),
+                email, personalNumberField.getText(), hasWhatsAppCheckBox.isSelected(),
+                familyPhone, new PersonDto.AddressDto(number,
                 streetField.getText(), neighborhoodField.getText()), genderField.getValue(), educationField.getValue(),
-                workstateField.getValue(), Set.copyOf(disabilitiesField.getCheckModel().getCheckedItems())));
+                workstateField.getValue(), disabilities));
     }
 
     private void addPerson(PersonDto dto){
-        add.setDisable(true);
+        formDialogPane.getContent().setDisable(true);
         apiClient.post("/api/person", gson.toJson(dto)).whenComplete((response, failure) -> {
             if(failure != null){
                 Platform.runLater(() -> {
@@ -108,16 +138,24 @@ public class PersonFormController {
                     }
                     String message = cause.getMessage();
 
-                    add.setDisable(false);
-                    info.setText(message);
+                    formDialogPane.getContent().setDisable(false);
+                    if (cause instanceof ApiException apiError && apiError.isDuplicateRecord()) {
+                        validation.check(cpfField, false, "Este CPF já está cadastrado.");
+                        validation.resize(formDialogPane);
+                        return;
+                    }
+                    info.setText(message == null ? "Não foi possível cadastrar a pessoa." : message);
                     if (info.getScene().getWindow() instanceof Stage stage) {
                         stage.sizeToScene();
                     }
                 });
             }else{
                 Platform.runLater(() -> {
+                    formDialogPane.getContent().setDisable(false);
                     close.getScene().getWindow().hide();
-                    onAdded.run();
+                    if (onAdded != null) {
+                        onAdded.run();
+                    }
                 });
             }
         });

@@ -167,7 +167,7 @@ class ClassInfoControllerTest {
                 stage.getScene().getRoot().layout();
 
                 controller.confirm.fire();
-                Assertions.assertEquals("Marque pelo menos uma presença", controller.info.getText());
+                Assertions.assertEquals("Marque pelo menos uma presença.", ((Label) controller.infoDialogPane.lookup("#peopleTableError")).getText());
                 return null;
             });
         } finally {
@@ -469,7 +469,7 @@ class ClassInfoControllerTest {
                 assertPresence(controller.peopleTable, a, null);
 
                 controller.confirm.fire();
-                Assertions.assertEquals("Marque pelo menos uma presença", controller.info.getText());
+                Assertions.assertEquals("Marque pelo menos uma presença.", ((Label) controller.infoDialogPane.lookup("#peopleTableError")).getText());
                 Assertions.assertTrue(stage.isShowing());
                 return null;
             });

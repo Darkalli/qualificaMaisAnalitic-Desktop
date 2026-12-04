@@ -24,6 +24,10 @@ public class  TextUtils {
         datePicker.setConverter(new LocalDateStringConverter(DATE_FORMAT, DATE_INPUT_FORMAT));
     }
 
+    static LocalDate parseDateInput(String text) {
+        return text == null || text.isBlank() ? null : LocalDate.parse(text.strip(), DATE_INPUT_FORMAT);
+    }
+
     public static <T> void configureEmptyText(
             ComboBox<T> combo,
             String emptyText

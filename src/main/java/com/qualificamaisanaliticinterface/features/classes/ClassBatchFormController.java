@@ -1,19 +1,21 @@
 package com.qualificamaisanaliticinterface.features.classes;
 
+import com.qualificamaisanaliticinterface.utils.FormValidation;
 import com.qualificamaisanaliticinterface.features.classes.dto.ClassDto;
 import com.qualificamaisanaliticinterface.features.courses.dto.CourseDto;
 import com.qualificamaisanaliticinterface.features.enuns.Period;
 import com.qualificamaisanaliticinterface.features.enuns.StatusClass;
 import com.qualificamaisanaliticinterface.features.registers.RegisterService;
 import com.qualificamaisanaliticinterface.navigation.Navigator;
-import com.qualificamaisanaliticinterface.utils.TextUtils;
 import javafx.application.Platform;
 import javafx.css.PseudoClass;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.stage.Window;
@@ -24,7 +26,6 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +35,7 @@ import java.util.concurrent.CompletionException;
 import java.util.stream.Collectors;
 
 public class ClassBatchFormController {
+    private final FormValidation validation = new FormValidation();
 
     private final RegisterService registerService;
     private final ClassService classService;
@@ -83,6 +85,8 @@ public class ClassBatchFormController {
     @FXML
     private VBox fields;
     @FXML
+    private HBox weekdayInput;
+    @FXML
     private VBox preview;
     @FXML
     private Label previewSummary;
@@ -117,8 +121,8 @@ public class ClassBatchFormController {
 
     @FXML
     private void initialize() {
-        TextUtils.configureDatePicker(startDateField);
-        TextUtils.configureDatePicker(finishDateField);
+        FormValidation.configureDatePicker(startDateField);
+        FormValidation.configureDatePicker(finishDateField);
         startDateField.setValue(LocalDate.now());
         finishDateField.setValue(LocalDate.now().plusDays(1));
         preview.managedProperty().bind(preview.visibleProperty());
@@ -214,62 +218,36 @@ public class ClassBatchFormController {
     }
 
     private void buildPreview() {
-        LocalDate startDate;
-        LocalDate finishDate;
+        info.setText("");
+        validation.clear();
         CourseDto course = courseField.getValue();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm").withResolverStyle(ResolverStyle.STRICT);
-
-
-        if (course == null || course.id() == null) {
-            showError(new IllegalArgumentException("Informe o curso"));
-            return;
-        }
-
-        try {
-            startDate = startDateField.getConverter().fromString(startDateField.getEditor().getText());
-            finishDate = finishDateField.getConverter().fromString(finishDateField.getEditor().getText());
-        } catch (RuntimeException invalidDate) {
-            showError(new IllegalArgumentException("Informe uma data válida."));
-            return;
-        }
-
-        if (startDate == null) {
-            showError(new IllegalArgumentException("Informe o dia de começo das aulas."));
-            return;
-        } else if (finishDate == null) {
-            showError(new IllegalArgumentException("Informe o dia de final das aulas."));
-            return;
-        } else if (!finishDate.isAfter(startDate)) {
-            showError(new IllegalArgumentException("A data de começo deve ser anterior a de final."));
-            return;
-        }
-        LocalTime start;
-        LocalTime finish;
-
-        try {
-            start = LocalTime.parse(startField.getText(), formatter);
-            finish = LocalTime.parse(finishField.getText(), formatter);
-        } catch (RuntimeException invalidHour){
-            showError(new IllegalArgumentException("Informe uma hora válida."));
-            return;
-        }
-        if (start.equals(finish)) {
-            info.setText("Informe horários diferentes para o início e o fim da aula.");
-            return;
-        }
+        validation.check(courseField, course != null && course.id() != null, "Selecione um curso.");
+        LocalDate startDate = validation.date(startDateField, "Informe o primeiro dia das aulas.");
+        LocalDate finishDate = validation.date(finishDateField, "Informe o último dia das aulas.");
+        validation.check(finishDateField, startDate == null || finishDate == null || finishDate.isAfter(startDate),
+                "A data final deve ser posterior à data inicial.", startDateField);
+        LocalTime start = validation.time(startField);
+        LocalTime finish = validation.time(finishField);
+        validation.check(finishField, start == null || finish == null || start.isBefore(finish),
+                "O início da aula deve ser anterior ao final.", startField);
 
         Map<DayOfWeek, RadioButton> weekdays = Map.of(DayOfWeek.SUNDAY, sunday, DayOfWeek.MONDAY, monday,
                 DayOfWeek.TUESDAY, tuesday, DayOfWeek.WEDNESDAY, wednesday, DayOfWeek.THURSDAY, thursday,
                 DayOfWeek.FRIDAY, friday, DayOfWeek.SATURDAY, saturday);
-        if (weekdays.values().stream().noneMatch(RadioButton::isSelected)) {
-            showError(new IllegalArgumentException("Selecione pelo menos um dia da semana."));
+        Node[] weekdayInputs = {sunday, monday, tuesday, wednesday, thursday, friday, saturday,
+                startDateField, finishDateField};
+        validation.check(weekdayInput, weekdays.values().stream().anyMatch(RadioButton::isSelected),
+                "Selecione pelo menos um dia da semana.", weekdayInputs);
+        if (validation.hasErrors()) {
+            validation.resize(formDialogPane);
             return;
         }
         var schedules = startDate.datesUntil(finishDate.plusDays(1))
                 .filter(date -> weekdays.get(date.getDayOfWeek()).isSelected())
                 .map(date -> ClassSchedule.of(date, start, finish)).toList();
         if (schedules.isEmpty()) {
-            info.setText("Nenhuma data corresponde aos dias da semana selecionados.");
+            validation.check(weekdayInput, false, "Nenhum dos dias selecionados ocorre no período.", weekdayInputs);
+            validation.resize(formDialogPane);
             return;
         }
 

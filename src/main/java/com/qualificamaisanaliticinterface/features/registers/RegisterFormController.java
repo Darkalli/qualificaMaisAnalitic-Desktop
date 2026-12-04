@@ -1,5 +1,6 @@
 package com.qualificamaisanaliticinterface.features.registers;
 
+import com.qualificamaisanaliticinterface.utils.FormValidation;
 import com.qualificamaisanaliticinterface.features.people.PersonFormController;
 import com.qualificamaisanaliticinterface.features.people.PersonService;
 import com.qualificamaisanaliticinterface.features.people.dto.PersonDto;
@@ -19,6 +20,7 @@ import java.time.LocalDate;
 import java.util.concurrent.CompletionException;
 
 public class RegisterFormController {
+    private final FormValidation validation = new FormValidation();
     @FXML
     public DialogPane formDialogPane;
     @FXML
@@ -53,6 +55,7 @@ public class RegisterFormController {
 
     @FXML
     private void initialize() {
+        FormValidation.configureDatePicker(dateField);
         dateField.setValue(LocalDate.now());
         personField.setConverter(new StringConverter<PersonDto>() {
             @Override
@@ -103,23 +106,18 @@ public class RegisterFormController {
 
     @FXML
     private void onClickAddRegister() {
+        info.setText("");
+        validation.clear();
         PersonDto person = personField.getValue();
         CourseDto course = courseField.getValue();
-        if (person == null || course == null) {
-            showError(new IllegalArgumentException("Selecione a pessoa e o curso para continuar."));
+        validation.check(personField, person != null && person.cpf() != null && !person.cpf().isBlank(),
+                "Selecione uma pessoa com CPF cadastrado.");
+        validation.check(courseField, course != null && course.id() != null, "Selecione um curso.");
+        LocalDate date = validation.date(dateField, "Informe a data da inscrição.");
+        if (validation.hasErrors()) {
+            validation.resize(formDialogPane);
             return;
         }
-        LocalDate date;
-        try {
-            date = dateField.getConverter().fromString(dateField.getEditor().getText());
-            if (date == null) {
-                throw new IllegalArgumentException("Informe a data da inscrição.");
-            }
-        } catch (RuntimeException invalidDate) {
-            showError(new IllegalArgumentException("Informe uma data de inscrição válida."));
-            return;
-        }
-        info.setText("");
         formDialogPane.getContent().setDisable(true);
         registerService.addRegister(person.cpf(), course.id(), date.toString())
                 .whenComplete((response, failure) -> Platform.runLater(() -> {

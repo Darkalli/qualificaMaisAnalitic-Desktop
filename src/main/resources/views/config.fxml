@@ -31,14 +31,16 @@
                 </columnConstraints>
                 <Label text="Endereço da API" styleClass="config-field-label" labelFor="${apiUrlField}"
                        GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-                <TextField fx:id="apiUrlField"
-                           accessibleText="Endereço da API" maxWidth="Infinity"
-                           GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                    <TextField fx:id="apiUrlField"
+                           accessibleText="Endereço da API" maxWidth="Infinity"/>
+                </VBox>
                 <Label text="URL do Superset" styleClass="config-field-label" labelFor="${supersetUrlField}"
                        GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-                <TextField fx:id="supersetUrlField"
-                           accessibleText="URL do Superset" maxWidth="Infinity"
-                           GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                    <TextField fx:id="supersetUrlField"
+                           accessibleText="URL do Superset" maxWidth="Infinity"/>
+                </VBox>
             </GridPane>
             <VBox fx:id="sheetsSection" spacing="10" styleClass="config-fields" managed="false" visible="false">
                 <Label text="Google Sheets" styleClass="config-field-label"/>

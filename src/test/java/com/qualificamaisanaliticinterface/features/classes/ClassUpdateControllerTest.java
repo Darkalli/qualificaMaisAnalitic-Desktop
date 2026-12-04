@@ -133,7 +133,7 @@ class ClassUpdateControllerTest {
                 Assertions.assertEquals("22:30", controller.startField.getText());
                 Assertions.assertEquals("20:30", controller.finishField.getText());
                 controller.add.fire();
-                Assertions.assertEquals("O início da aula deve ser anterior ao final.", controller.info.getText());
+                Assertions.assertEquals("O início da aula deve ser anterior ao final.", ((Label) controller.formDialogPane.lookup("#finishFieldError")).getText());
 
                 controller.startField.setText("20:30");
                 Assertions.assertEquals(course, controller.courseField.getValue());
@@ -141,7 +141,7 @@ class ClassUpdateControllerTest {
                 Assertions.assertEquals("20:30", controller.startField.getText());
                 Assertions.assertEquals("20:30", controller.finishField.getText());
                 controller.add.fire();
-                Assertions.assertEquals("O início da aula deve ser anterior ao final.", controller.info.getText());
+                Assertions.assertEquals("O início da aula deve ser anterior ao final.", ((Label) controller.formDialogPane.lookup("#finishFieldError")).getText());
 
                 return null;
             });

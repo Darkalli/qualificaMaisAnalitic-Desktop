@@ -1,5 +1,6 @@
 package com.qualificamaisanaliticinterface.features.people;
 
+import com.qualificamaisanaliticinterface.utils.FormValidation;
 import com.google.gson.Gson;
 import com.qualificamaisanaliticinterface.api.ApiClient;
 import com.qualificamaisanaliticinterface.features.enuns.Disabilities;
@@ -26,6 +27,7 @@ import org.controlsfx.control.CheckComboBox;
 import org.controlsfx.control.SearchableComboBox;
 
 public class PersonUpdateController {
+    private final FormValidation validation = new FormValidation();
     @FXML
     public TextField nameField;
     @FXML
@@ -122,41 +124,51 @@ public class PersonUpdateController {
         if (save.isDisabled()) {
             return;
         }
-        try {
-            if (originalCpf == null || originalCpf.isBlank()) {
-                throw new IllegalArgumentException("Selecione uma pessoa antes de salvar.");
-            }
-            int number;
-            try {
-                number = Integer.parseInt(numberField.getText().strip());
-            } catch (NumberFormatException invalidNumber) {
-                throw new IllegalArgumentException("Informe um número de endereço inteiro válido.");
-            }
-            var request = new UpdatePersonRequest(
-                    originalCpf, socialNameField.getText(), emailField.getText(),
-                    personalNumberField.getText(), familyNumberField.getText(),
-                    new PersonDto.AddressDto(
-                            number, streetField.getText(), neighborhoodField.getText()),
-                    genderField.getValue(), educationField.getValue(), workstateField.getValue(),
-                    Set.copyOf(disabilitiesField.getCheckModel().getCheckedItems()));
-            info.setText("");
-            formDialogPane.getContent().setDisable(true);
-            apiClient.patch("/api/person", gson.toJson(request)).whenComplete((response, failure) ->
-                    Platform.runLater(() -> {
-                        formDialogPane.getContent().setDisable(false);
-                        if (failure != null) {
-                            showError(failure);
-                            return;
-                        }
-                        close.getScene().getWindow().hide();
-                        if (onUpdated != null) {
-                            onUpdated.run();
-                        }
-                    }));
-        } catch (IllegalArgumentException invalidInput) {
-            formDialogPane.getContent().setDisable(false);
-            showError(invalidInput);
+        if (originalCpf == null || originalCpf.isBlank()) {
+            showError(new IllegalArgumentException("Selecione uma pessoa antes de salvar."));
+            return;
         }
+
+        info.setText("");
+        validation.clear();
+        Integer number = validation.integer(numberField, 0, "Informe um número de endereço inteiro válido.");
+        validation.check(streetField, !streetField.getText().isBlank(), "Informe a rua.");
+        validation.check(neighborhoodField, !neighborhoodField.getText().isBlank(), "Informe o bairro.");
+        String email = emailField.getText().strip();
+        validation.check(emailField, PersonInput.isEmail(email),
+                "Informe um e-mail válido.");
+        validation.check(personalNumberField, PersonInput.isPhone(personalNumberField.getText()),
+                "Informe o telefone pessoal com DDD.");
+        String familyPhone = familyNumberField.getText();
+        validation.check(familyNumberField, familyPhone.isBlank() || PersonInput.isPhone(familyPhone),
+                "Informe um telefone válido com DDD.");
+        Set<Disabilities> disabilities = Set.copyOf(disabilitiesField.getCheckModel().getCheckedItems());
+        validation.check(disabilitiesField, PersonInput.isDisabilitySelectionValid(disabilities),
+                "Selecione “Nenhuma” ou “Sem declaração” separadamente.");
+        if (validation.hasErrors()) {
+            validation.resize(formDialogPane);
+            return;
+        }
+        var request = new UpdatePersonRequest(
+                originalCpf, socialNameField.getText(), email,
+                personalNumberField.getText(), familyPhone,
+                new PersonDto.AddressDto(
+                        number, streetField.getText(), neighborhoodField.getText()),
+                genderField.getValue(), educationField.getValue(), workstateField.getValue(),
+                disabilities);
+        formDialogPane.getContent().setDisable(true);
+        apiClient.patch("/api/person", gson.toJson(request)).whenComplete((response, failure) ->
+                Platform.runLater(() -> {
+                    formDialogPane.getContent().setDisable(false);
+                    if (failure != null) {
+                        showError(failure);
+                        return;
+                    }
+                    close.getScene().getWindow().hide();
+                    if (onUpdated != null) {
+                        onUpdated.run();
+                    }
+                }));
     }
 
     public void setOnUpdated(Runnable onUpdated) {

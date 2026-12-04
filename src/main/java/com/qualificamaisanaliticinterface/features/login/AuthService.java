@@ -15,16 +15,18 @@ import java.util.concurrent.CompletableFuture;
 
 public class AuthService {
 
-    private static final HttpClient CLIENT = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(10))
-            .build();
+    private static final class DefaultClient {
+        private static final HttpClient INSTANCE = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(10))
+                .build();
+    }
 
     private final Gson gson = new Gson();
     private final HttpClient client;
     private final String baseUrl;
 
     public AuthService() {
-        this(CLIENT, AppConfig.apiBaseUrl());
+        this(DefaultClient.INSTANCE, AppConfig.apiBaseUrl());
     }
 
     public AuthService(HttpClient client, String baseUrl) {

@@ -52,7 +52,7 @@ class ClassFormControllerTest {
                 controller.startField.setText("20:00");
                 controller.finishField.setText("22:30");
                 Assertions.assertDoesNotThrow(controller.add::fire);
-                Assertions.assertEquals("Informe um curso.", controller.info.getText());
+                Assertions.assertEquals("Selecione um curso.", ((Label) controller.formDialogPane.lookup("#courseFieldError")).getText());
                 Assertions.assertFalse(controller.formDialogPane.getContent().isDisabled());
                 Assertions.assertTrue(stage.isShowing());
                 Assertions.assertEquals(0, requests.get());
@@ -99,7 +99,7 @@ class ClassFormControllerTest {
                 controller.finishField.setText("22:30");
                 controller.add.fire();
 
-                Assertions.assertEquals("Informe uma data válida.", controller.info.getText());
+                Assertions.assertEquals("Informe uma data válida no formato dd/mm/aaaa.", ((Label) controller.formDialogPane.lookup("#dateFieldError")).getText());
                 return null;
             });
             fx(() -> {
@@ -109,7 +109,7 @@ class ClassFormControllerTest {
                 controller.finishField.setText("25:30");
                 controller.add.fire();
 
-                Assertions.assertEquals("Informe uma hora válida.", controller.info.getText());
+                Assertions.assertEquals("Informe um horário válido no formato HH:mm.", ((Label) controller.formDialogPane.lookup("#finishFieldError")).getText());
                 return null;
             });
         } finally {

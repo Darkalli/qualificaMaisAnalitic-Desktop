@@ -1,5 +1,6 @@
 package com.qualificamaisanaliticinterface.features.classes;
 
+import com.qualificamaisanaliticinterface.utils.FormValidation;
 import com.qualificamaisanaliticinterface.api.ApiException;
 import com.qualificamaisanaliticinterface.features.classes.dto.ClassDto;
 import com.qualificamaisanaliticinterface.features.enuns.PresenceStatus;
@@ -11,18 +12,22 @@ import com.qualificamaisanaliticinterface.utils.TextUtils;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
+import javafx.beans.InvalidationListener;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableMap;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Window;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
 public class ClassInfoController {
+    private final FormValidation validation = new FormValidation();
 
     private final RegisterService registerService;
     private final ClassService classService;
@@ -60,7 +65,7 @@ public class ClassInfoController {
     @FXML
     private Button markPresent;
 
-    private final Map<Long, PresenceStatus> presences = new HashMap<>();
+    private final ObservableMap<Long, PresenceStatus> presences = FXCollections.observableHashMap();
     private final Map<Long, PresenceStatus> savedPresences = new HashMap<>();
 
     private ClassDto classDto;
@@ -72,6 +77,7 @@ public class ClassInfoController {
 
     @FXML
     private void initialize() {
+        presences.addListener((InvalidationListener) observable -> validation.clear());
         TextUtils.configureCopy(peopleTable);
         info.visibleProperty().bind(info.textProperty().isNotEmpty());
         info.managedProperty().bind(info.visibleProperty());
@@ -146,7 +152,8 @@ public class ClassInfoController {
             return;
         }
         if (presences.isEmpty()) {
-            info.setText("Marque pelo menos uma presença");
+            validation.check(peopleTable, false, "Marque pelo menos uma presença.");
+            validation.resize(infoDialogPane);
             return;
         }
         Map<Long, PresenceStatus> selections = Map.copyOf(presences);
