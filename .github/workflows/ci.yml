@@ -1,0 +1,40 @@
+name: Qualifica+ Desktop Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-2022
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Prepare local test configuration
+        shell: pwsh
+        run: |
+          $config = 'src/main/resources/application.properties'
+          if (-not (Test-Path -LiteralPath $config)) {
+            @(
+              'api.base-url=http://localhost:8080/'
+              'superset-url=http://localhost:8088/'
+            ) | Set-Content -LiteralPath $config -Encoding utf8
+          }
+
+      - name: Run tests with the US English locale
+        shell: pwsh
+        run: mvn -B "-Duser.language=en" "-Duser.country=US" test
