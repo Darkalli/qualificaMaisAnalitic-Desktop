@@ -20,7 +20,8 @@ public record PersonDto(
         Gender gender,
         Education education,
         WorkState workState,
-        Set<Disabilities> disabilities
+        Set<Disabilities> disabilities,
+        Boolean infrequent
 ){
 
     public PersonDto(String fullName, String socialName, String cpf, String email, String personalPhone, Boolean personalPhoneHasWhatsapp, String familyPhone, AddressDto address, Gender gender, Education education, WorkState workState, Set<Disabilities> disabilities) {
@@ -28,19 +29,8 @@ public record PersonDto(
     }
 
     public PersonDto(Long id, String fullName, String socialName, String cpf, String email, String personalPhone, Boolean personalPhoneHasWhatsapp, String familyPhone, AddressDto address, Gender gender, Education education, WorkState workState, Set<Disabilities> disabilities) {
-        this.id = id;
-        this.fullName = fullName;
-        this.socialName = socialName;
-        this.cpf = cpf;
-        this.email = email;
-        this.personalPhone = personalPhone;
-        this.personalPhoneHasWhatsapp = personalPhoneHasWhatsapp;
-        this.familyPhone = familyPhone;
-        this.address = address;
-        this.gender = gender;
-        this.education = education;
-        this.workState = workState;
-        this.disabilities = disabilities;
+        this(id, fullName, socialName, cpf, email, personalPhone, personalPhoneHasWhatsapp, familyPhone,
+                address, gender, education, workState, disabilities, null);
     }
 
     public record AddressDto(

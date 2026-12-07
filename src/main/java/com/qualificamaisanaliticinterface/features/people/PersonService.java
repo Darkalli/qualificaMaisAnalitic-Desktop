@@ -6,6 +6,7 @@ import com.qualificamaisanaliticinterface.features.people.dto.PersonDto;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 public class PersonService {
@@ -37,5 +38,11 @@ public class PersonService {
 
                     return List.copyOf(Arrays.asList(people));
                 });
+    }
+
+    public CompletableFuture<Void> updateInfrequency(long personId, boolean infrequent) {
+        String body = gson.toJson(Map.of("infrequent", infrequent));
+        return apiClient.patch("/api/person/" + personId + "/infrequency", body)
+                .thenAccept(ignored -> {});
     }
 }

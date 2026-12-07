@@ -44,6 +44,9 @@ public class PeopleController {
     private TableView<PersonDto> peopleTable;
 
     @FXML
+    private Button infrequentPeopleButton;
+
+    @FXML
     private TableColumn<PersonDto, String> cpfsColumn;
 
     @FXML
@@ -90,6 +93,7 @@ public class PeopleController {
     }
 
     private void loadPeople() {
+        infrequentPeopleButton.setDisable(true);
         peopleTable.setPlaceholder(new Label("Carregando pessoas..."));
 
         personService.findAll()
@@ -101,6 +105,7 @@ public class PeopleController {
                             }
 
                             allPeople = people;
+                            infrequentPeopleButton.setDisable(false);
 
                             totalPeopleLabel.setText(
                                     String.valueOf(allPeople.size())
@@ -160,6 +165,15 @@ public class PeopleController {
         peopleTable.setPlaceholder(new Label(message));
         totalPeopleLabel.setText("—");
         searchField.setDisable(true);
+    }
+
+    @FXML
+    private void onInfrequentPeopleClick() throws IOException {
+        Navigator.openForm(
+                peopleTable.getScene(),
+                "/views/pages/people/infrequent-people.fxml",
+                (InfrequentPeopleController controller) -> controller.loadPeople(personService)
+        );
     }
 
     @FXML

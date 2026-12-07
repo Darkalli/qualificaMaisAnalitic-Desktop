@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<DialogPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.qualificamaisanaliticinterface.features.people.InfrequentPeopleController"
+            prefWidth="720" styleClass="dialog-pane">
+    <content>
+        <VBox spacing="16" styleClass="content">
+            <Label text="Pessoas infrequentes" styleClass="title"/>
+            <VBox spacing="12" styleClass="box">
+                <HBox alignment="CENTER_LEFT" spacing="16">
+                    <TextField fx:id="searchField" promptText="Pesquisar por nome ou CPF..."
+                               accessibleText="Pesquisar por nome ou CPF" styleClass="search-field" HBox.hgrow="ALWAYS"/>
+                    <CheckBox fx:id="showAllPeople" text="Mostrar todas as pessoas" minWidth="-Infinity"
+                              styleClass="checkBox, compact-checkbox"/>
+                </HBox>
+                <TableView fx:id="peopleTable" styleClass="table" prefHeight="290">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="nameColumn" text="Nome" minWidth="180" prefWidth="240"/>
+                        <TableColumn fx:id="cpfColumn" text="CPF" minWidth="120" prefWidth="130"/>
+                        <TableColumn fx:id="phoneColumn" text="Telefone" minWidth="120" prefWidth="130"/>
+                        <TableColumn fx:id="statusColumn" text="Marcação" minWidth="120" prefWidth="130"/>
+                    </columns>
+                </TableView>
+                <Label fx:id="errorLabel" styleClass="field-error" visible="false" wrapText="true"/>
+            </VBox>
+            <HBox alignment="CENTER_RIGHT" spacing="12">
+                <Button text="Voltar" onAction="#onCloseClick" styleClass="document-button"/>
+                <Button fx:id="changeStatusButton" text="Remover marcação"
+                        onAction="#onChangeStatusClick" disable="true"/>
+            </HBox>
+        </VBox>
+    </content>
+</DialogPane>

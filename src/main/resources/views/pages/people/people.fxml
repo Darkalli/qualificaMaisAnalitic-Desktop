@@ -19,6 +19,12 @@
                 <Label fx:id="totalPeopleLabel" text="—" styleClass="box-info-title"/>
             </VBox>
             <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="infrequentPeopleButton" text="Pessoas infrequentes" disable="true"
+                    onAction="#onInfrequentPeopleClick" styleClass="document-button, icon-button">
+                <graphic>
+                    <FontIcon iconLiteral="fas-user-clock"/>
+                </graphic>
+            </Button>
             <Button text="Novo Cadastro" onAction="#onNewPersonClick" styleClass="icon-button">
                 <graphic>
                     <FontIcon iconLiteral="fas-user-plus"/>

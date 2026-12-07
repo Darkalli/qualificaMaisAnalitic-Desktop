@@ -133,6 +133,29 @@
     -fx-background-color: #cbd5e1;
 }
 
+.compact-checkbox {
+    -fx-text-fill: #f1f5f9;
+    -fx-font-weight: bold;
+    -fx-label-padding: 0 0 0 8px;
+}
+
+.compact-checkbox > .box {
+    -fx-background-insets: 0;
+    -fx-padding: 2px;
+}
+
+.compact-checkbox > .box > .mark {
+    -fx-padding: 5px;
+}
+
+.compact-checkbox:focused > .box {
+    -fx-border-color: #fdba74;
+}
+
+.compact-checkbox:selected > .box > .mark {
+    -fx-background-color: #1e2c46;
+}
+
 #disabilitiesField {
     -fx-background-color: transparent;
     -fx-background-insets: 0;
