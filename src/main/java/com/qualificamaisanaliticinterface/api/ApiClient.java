@@ -16,21 +16,27 @@ import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 
 public class ApiClient {
-    private static final HttpClient CLIENT = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(10))
-            .followRedirects(HttpClient.Redirect.NEVER)
-            .build();
+    private static class SharedClient {
+        private static final HttpClient INSTANCE = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(10))
+                .followRedirects(HttpClient.Redirect.NEVER)
+                .build();
+    }
     private final Gson gson = new Gson();
     private final HttpClient client;
     private final String baseUrl;
 
     public ApiClient() {
-        this(CLIENT, AppConfig.apiBaseUrl());
+        this(null, AppConfig.apiBaseUrl());
     }
 
     public ApiClient(HttpClient client, String baseUrl) {
         this.client = client;
         this.baseUrl = baseUrl;
+    }
+
+    private HttpClient httpClient() {
+        return client == null ? SharedClient.INSTANCE : client;
     }
 
     public CompletableFuture<String> get(String path) {
@@ -56,7 +62,7 @@ public class ApiClient {
                 .header("Authorization", "Bearer " + session.token())
                 .GET()
                 .build();
-        return client.sendAsync(
+        return httpClient().sendAsync(
                 request,
                 HttpResponse.BodyHandlers.ofString()
         ).thenApply(response -> {
@@ -108,7 +114,7 @@ public class ApiClient {
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(json))
                 .build();
-        return client.sendAsync(
+        return httpClient().sendAsync(
                 request,
                 HttpResponse.BodyHandlers.ofString()
         ).thenApply(response -> {
@@ -137,7 +143,7 @@ public class ApiClient {
     }
 
     public CompletableFuture<String> patch(String path, String json) {
-        return sendUpdate(path, json, "PATCH", "Não foi possível atualizar a pessoa.");
+        return sendUpdate(path, json, "PATCH", "Não foi possível concluir a atualização.");
     }
 
     public CompletableFuture<String> put(String path, String json) {
@@ -162,7 +168,7 @@ public class ApiClient {
                 .header("Authorization", "Bearer " + session.token())
                 .method(method, HttpRequest.BodyPublishers.ofString(json))
                 .build();
-        return client.sendAsync(request, HttpResponse.BodyHandlers.ofString())
+        return httpClient().sendAsync(request, HttpResponse.BodyHandlers.ofString())
                 .thenApply(response -> {
                     int status = response.statusCode();
                     if (status >= 200 && status < 300) {
@@ -172,7 +178,7 @@ public class ApiClient {
                         case 400 -> "Confira os dados enviados para a atualização.";
                         case 401 -> "Sessão inválida ou expirada. Entre novamente.";
                         case 403 -> "Você não tem permissão para esta operação.";
-                        case 404 -> "Recurso não encontrada.";
+                        case 404 -> "Recurso não encontrado.";
                         case 409 -> "A atualização conflita com os dados existentes.";
                         default -> failureMessage;
                     };
@@ -206,7 +212,7 @@ public class ApiClient {
                 .header("Authorization", "Bearer " + session.token())
                 .method("DELETE", HttpRequest.BodyPublishers.ofString(json))
                 .build();
-        return client.sendAsync(request, HttpResponse.BodyHandlers.ofString()).thenApply(response -> {
+        return httpClient().sendAsync(request, HttpResponse.BodyHandlers.ofString()).thenApply(response -> {
             int status = response.statusCode();
             if (status >= 200 && status < 300) {
                 return response.body();
@@ -253,7 +259,7 @@ public class ApiClient {
                 .header("Authorization", "Bearer " + session.token())
                 .DELETE()
                 .build();
-        return client.sendAsync(
+        return httpClient().sendAsync(
                 request,
                 HttpResponse.BodyHandlers.ofString()
         ).thenApply(response -> {
@@ -306,7 +312,7 @@ public class ApiClient {
                 .GET()
                 .build();
 
-        return client.sendAsync(request, HttpResponse.BodyHandlers.ofByteArray())
+        return httpClient().sendAsync(request, HttpResponse.BodyHandlers.ofByteArray())
                 .thenApply(response -> {
                     int status = response.statusCode();
 
