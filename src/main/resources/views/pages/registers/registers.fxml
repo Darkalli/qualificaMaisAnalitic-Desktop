@@ -14,6 +14,12 @@
                 <Label fx:id="totalRegistersLabel" text="—" styleClass="box-info-title"/>
             </VBox>
             <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="sheetsPendingButton" text="Pendências do Sheets" onAction="#onSheetsPendingClick"
+                    visible="false" managed="false" styleClass="document-button, icon-button">
+                <graphic>
+                    <FontIcon iconLiteral="fas-exclamation-circle"/>
+                </graphic>
+            </Button>
             <Button fx:id="newRegister" text="Nova inscrição" onAction="#onNewRegisterClick" styleClass="icon-button">
                 <graphic>
                     <FontIcon iconLiteral="fas-plus"/>

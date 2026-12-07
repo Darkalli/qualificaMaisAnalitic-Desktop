@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<DialogPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.qualificamaisanaliticinterface.features.registers.SheetsPendingController"
+            prefWidth="870" styleClass="dialog-pane">
+    <content>
+        <VBox spacing="16" styleClass="content">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <Label text="Inscrições do Sheets com erro" styleClass="title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="refreshButton" text="Atualizar" onAction="#onRefreshClick" styleClass="document-button"/>
+            </HBox>
+            <VBox spacing="12" styleClass="box">
+                <TableView fx:id="pendingTable" prefHeight="340" styleClass="table">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="statusColumn" text="Situação" minWidth="90" maxWidth="95"/>
+                        <TableColumn fx:id="nameColumn" text="Nome" minWidth="122" prefWidth="168"/>
+                        <TableColumn fx:id="courseColumn" text="Curso informado" minWidth="122" prefWidth="168"/>
+                        <TableColumn fx:id="rowColumn" text="Linha" minWidth="56" maxWidth="65"/>
+                        <TableColumn fx:id="errorsColumn" text="Motivo" minWidth="190" prefWidth="260"/>
+                    </columns>
+                </TableView>
+                <Label fx:id="feedback" wrapText="true" minHeight="-Infinity"/>
+            </VBox>
+            <HBox alignment="CENTER_RIGHT" spacing="12">
+                <Button text="Fechar" onAction="#onCloseClick" styleClass="document-button"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="deleteButton" text="Excluir pendência" onAction="#onDeleteClick" styleClass="document-button"/>
+                <Button fx:id="editButton" text="Corrigir inscrição" onAction="#onEditClick"/>
+            </HBox>
+        </VBox>
+    </content>
+</DialogPane>

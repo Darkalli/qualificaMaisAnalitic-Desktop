@@ -5,6 +5,7 @@ import com.qualificamaisanaliticinterface.features.enuns.StatusRegister;
 import com.qualificamaisanaliticinterface.navigation.Navigator;
 import com.qualificamaisanaliticinterface.features.courses.dto.CourseDto;
 import com.qualificamaisanaliticinterface.features.registers.dto.RegisterDto;
+import com.qualificamaisanaliticinterface.session.UserSession;
 import com.qualificamaisanaliticinterface.utils.TextUtils;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -24,7 +25,9 @@ public class RegistersController {
     @FXML private javafx.scene.layout.VBox noticeBox;
     @FXML private Label noticeTitle;
     @FXML private ListView<RegisterDto> noticeList;
+    @FXML private Button sheetsPendingButton;
     private boolean loaded;
+    private int loadGeneration;
 
     public RegistersController() {
         this(new RegisterService());
@@ -61,6 +64,8 @@ public class RegistersController {
 
     @FXML
     private void initialize() {
+        sheetsPendingButton.managedProperty().bind(sheetsPendingButton.visibleProperty());
+        sheetsPendingButton.setVisible(canManageSheetsPending());
         noticeBox.managedProperty().bind(noticeBox.visibleProperty());
         noticeList.setCellFactory(list -> new VacancyNoticeCell());
         TextUtils.configureCopy(registersTable);
@@ -79,8 +84,10 @@ public class RegistersController {
     }
 
     private void loadRegisters() {
+        int generation = ++loadGeneration;
         registersTable.setPlaceholder(new Label("Carregando inscrições..."));
         registerService.findAll().whenComplete((registers, failure) -> Platform.runLater(() -> {
+            if (generation != loadGeneration) return;
             if (failure != null) {
                 showLoadError(failure);
                 return;
@@ -107,6 +114,19 @@ public class RegistersController {
     public void onNewRegisterClick() throws IOException {
         Navigator.openForm(registersTable.getScene(), "/views/pages/registers/register-form.fxml",
                 (RegisterFormController controller) -> controller.setOnAdded(this::loadRegisters));
+    }
+
+    @FXML
+    private void onSheetsPendingClick() throws IOException {
+        if (canManageSheetsPending()) {
+            Navigator.openForm(registersTable.getScene(), "/views/pages/registers/sheets-pending.fxml",
+                    (SheetsPendingController controller) -> controller.setOnImported(this::loadRegisters));
+        }
+    }
+
+    private boolean canManageSheetsPending() {
+        var session = UserSession.current();
+        return session != null && session.user() != null && "ADMIN".equals(session.user().role());
     }
 
     @FXML

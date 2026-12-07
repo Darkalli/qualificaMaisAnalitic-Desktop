@@ -340,6 +340,8 @@
 
 .text-field:invalid,
 .text-field:invalid:focused,
+.text-area:invalid,
+.text-area:invalid:focused,
 .password-input:invalid > .text-field,
 .password-input:invalid > .text-field:focused,
 .combo-box-base:invalid,
@@ -363,4 +365,20 @@
 
 .weekday-input:invalid {
     -fx-border-insets: -4px;
+}
+
+.sheets-pending-scroll > .viewport {
+    -fx-background-color: #293a5a;
+}
+
+.sheets-pending-scroll .text-area {
+    -fx-text-fill: #e2e8f0;
+    -fx-control-inner-background: #1f2e49;
+    -fx-background-radius: 8px;
+}
+
+.sheets-pending-scroll .text-area .content {
+    -fx-background-color: #1f2e49;
+    -fx-background-radius: 8px;
+    -fx-padding: 8px 10px;
 }

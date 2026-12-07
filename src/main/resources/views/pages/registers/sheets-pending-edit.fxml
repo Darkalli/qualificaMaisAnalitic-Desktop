@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<DialogPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.qualificamaisanaliticinterface.features.registers.SheetsPendingEditController"
+            prefWidth="790" styleClass="dialog-pane">
+    <content>
+        <VBox spacing="12" styleClass="content">
+            <Label text="Corrigir inscrição do Sheets" styleClass="title"/>
+            <Label fx:id="source" styleClass="box-lower-sub-title"/>
+            <ScrollPane fitToWidth="true" prefViewportHeight="420" hbarPolicy="NEVER" styleClass="box, sheets-pending-scroll">
+                <content>
+                    <GridPane fx:id="form" hgap="16" vgap="10">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50"/>
+                            <ColumnConstraints percentWidth="50"/>
+                        </columnConstraints>
+                    </GridPane>
+                </content>
+            </ScrollPane>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label fx:id="courseFeedback" wrapText="true" minHeight="-Infinity"/>
+                <Hyperlink fx:id="retryCourses" visible="false" text="Recarregar cursos" onAction="#onRetryCoursesClick"/>
+            </HBox>
+            <Label fx:id="feedback" wrapText="true" minHeight="-Infinity" styleClass="register-message"/>
+            <HBox alignment="CENTER_RIGHT" spacing="12">
+                <Button fx:id="closeButton" text="Voltar" onAction="#onCloseClick" styleClass="document-button"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="reloadButton" visible="false" text="Recarregar pendência" onAction="#onReloadClick"
+                        styleClass="document-button"/>
+                <Button fx:id="saveButton" text="Salvar e revalidar" onAction="#onSaveClick"/>
+            </HBox>
+        </VBox>
+    </content>
+</DialogPane>
